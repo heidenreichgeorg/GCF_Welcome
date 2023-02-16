@@ -1,7 +1,11 @@
-/* global BigInt */
+export default function Operations() {
+    return <div/>
+}
+
+/* xglobal BigInt */
 
 // .refAcct;var jSVWZ  = reqBody.reason;var jSVWZ2 = reqBody.refTime;
-
+/*
 import { useEffect, useState, useRef } from 'react';
 
 import Screen from '../pages/Screen'
@@ -76,11 +80,7 @@ export default function Operations() {
         sessionStorage.setItem('session',"");
 
         console.log("BOOK O booked.");
-   /*
-   
-20230127212142120
-0617 app.post BOOK NO OLD session MUST SET req.body.sessionId
-   */
+  
     }
 
     const aNums = [0];
@@ -185,5 +185,5 @@ export default function Operations() {
     function addTXNData(shrtName,a) { txn[shrtName]=a; console.log("DATA("+a+") "+JSON.stringify(txn)); return txn; } // avoid update
 }
 
-
+*/
 
