@@ -59,9 +59,7 @@ export default function DashBoard({value}) {
     let iCur = BigInt(ass)-BigInt(fix);
     jValue.currency = ""+iCur;
 
-    function prevFunc() {console.log("CLICK PREVIOUS"); window.location.href="/Balance?client="+session.client+"&year="+session.year; }
-    function nextFunc() {  console.log("CLICK NEXT");   window.location.href="/FixedAssets?client="+session.client+"&year="+session.year; }
-    
+     
     let page = sheet[D_Page];
 
 
@@ -110,11 +108,6 @@ export default function DashBoard({value}) {
                 <Relation scale={ass} left={fix} right={eqt} legend={"fix/eqt"} />
                 <BarList partners={arrPartners} legend={"partners"}/>
             </div>
-
-            <div classname="attrLine">
-                <Halo jFeatures={haloFeatures}/>
-            </div>
-
 
             <FooterRow  id={"F1"}  left={page["client"]}   right={page["register"]} prevFunc={prevFunc} nextFunc={nextFunc}/>
             <FooterRow  id={"F2"}  left={page["reference"]}  right={page["author"]} prevFunc={prevFunc} nextFunc={nextFunc}/>
