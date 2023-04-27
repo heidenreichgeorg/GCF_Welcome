@@ -314,7 +314,7 @@ function CreditorRow({ given,surname,address,zip,city,country,sender,onPreBook,k
     return(
         <div className="attrLine" key={"Creditor"+key}>
             {   (sender && sender.length>2) ?
-                (<div className="FIELD MOAM" id={"pre"+sender}><input type="submit" className="key" value="PRE-BOOK" onClick={(e)=>onPreBook(e,sender)}/></div>
+                (<div className="FIELD MOAM" id={"pre"+sender}><input type="submit" className="key" value="SELECT" onClick={(e)=>onPreBook(e,sender)}/></div>
                 ):( <div>&nbsp;</div> )}   
             <div className="FIELD SEP"> &nbsp;</div>
             <div className="FIELD XFER"> {given}</div>
