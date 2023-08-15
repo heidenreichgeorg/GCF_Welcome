@@ -58,20 +58,21 @@ function downloadExcel(session:any, res:NextApiResponse<any>) {
                 console.log("1620 /EXCEL sheetName="+sheetName); 
                 if(client && year) {
 
-                    console.log("1630 GET /EXCEL "+sheetName+ " for ("+client+","+year+")");
+                    console.log("1640 GET /EXCEL "+sheetName+ " for ("+client+","+year+")");
 
                     // may use same time and id because no tBuffer is given
                     let fileSig = xlsxWrite(session);
+                    try {
+                        console.log("1660 GET /EXCEL JSON "+JSON.stringify(fileSig));
 
-                    console.log("1640 GET /EXCEL JSON "+JSON.stringify(fileSig));
-
-                    sendFile(fileSig, res);
+                        sendFile(fileSig, res);
                         // close file
+                    } catch(e) { console.dir("EXCEL.ts sendFile "+e)}
                     return;
-                } else console.log("1621 GET /EXCEL NO CLIENT NO YEAR"+JSON.stringify(Object.keys(session)));
-            } else console.log("1623 GET /EXCEL NO SHEETNAME IN SESSION"+JSON.stringify(Object.keys(session)));
-        } else console.log("1625 GET /EXCEL NO sessionId");
-    } else { console.log("0615 app.post EXCEL NO session"); }        
+                } else console.log("1641 GET /EXCEL NO CLIENT NO YEAR"+JSON.stringify(Object.keys(session)));
+            } else console.log("1643 GET /EXCEL NO SHEETNAME IN SESSION"+JSON.stringify(Object.keys(session)));
+        } else console.log("1645 GET /EXCEL NO sessionId");
+    } else { console.log("1615 app.post EXCEL NO session"); }        
 }
 
 
