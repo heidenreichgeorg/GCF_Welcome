@@ -13,7 +13,6 @@ import { makeStatusData }  from '../modules/App';
 
 /* global BigInt */
 
-// addDebit,addCredit,makeTxnFormat(jTemplates[index],names,aLen,eLen) will generate the 
 // matrix format 
 // { 'date':"", 'sender':"Sender", 'refAcct':"", 'reason':"", 'refCode':"", 'debit':{'name':VALUE}, credit:{ 'name':VALUE}}
 
@@ -28,7 +27,7 @@ export default function Status() {
     const [ year, setYear]   = useState()
     const [client,setClient] = useState()
     const { session, status } = useSession()
-    const [displayRecord,setDisplayRecord] = useState({ credit:{}, debit:{}})
+    const [displayRecord,setDisplayRecord] = useState({ creditEQL:{}, credit:{}, debitA:{}, debit:{}})
     const [matrix,setMatrix] = useState({})
 
     
@@ -56,15 +55,13 @@ export default function Status() {
         }
     }
 
-    if(!sheet) return (
-        
+    if(!sheet) return (    
             <div className = "attrLine">
                 <div className="FIELD XFER">Authenticate:...</div>
                 <div className="FIELD"><input key="auth" id="auth" type="edit"></input></div>
                 <div className="FIELD"><div key="go" className="key" onClick={login}>&nbsp;LOGIN &nbsp;</div>
                 </div>
-            </div>
-        
+            </div>        
     );
     
     function noFunc() {  console.log("CLICK NO");  }
@@ -127,13 +124,19 @@ export default function Status() {
                      'refCode':simpleTXN.refCode,
                      'credit':{}, 'debit':{} };
 
+        var arrCreditEQLInfo=list(simpleTXN.creditEQL,-1);        
         var arrCreditInfo=list(simpleTXN.credit,1);        
-        var arrDebitInfo=list(simpleTXN.debit,-1);
+        var arrDebitAInfo=list(simpleTXN.debitA,-1);
+        var arrDebitInfo=list(simpleTXN.debit,1);
 
+        console.log("creditEQL "+JSON.stringify(arrCreditEQLInfo));
         console.log("credit "+JSON.stringify(arrCreditInfo));
+        console.log("debitA "+JSON.stringify(arrDebitAInfo));
         console.log("debit "+JSON.stringify(arrDebitInfo));
 
+        arrCreditEQLInfo.forEach((acct)=>{flow=prepareTXN(sheet[D_Schema],flow,acct.name,acct.value);});
         arrCreditInfo.forEach((acct)=>{flow=prepareTXN(sheet[D_Schema],flow,acct.name,acct.value);});
+        arrDebitAInfo.forEach((acct) =>{flow=prepareTXN(sheet[D_Schema],flow,acct.name,acct.value);});
         arrDebitInfo.forEach((acct) =>{flow=prepareTXN(sheet[D_Schema],flow,acct.name,acct.value);});
 
         return flow;
@@ -166,12 +169,18 @@ export default function Status() {
 
     
     function preBook(strKey) {
-        // make sure new instance triggers full redraw
-        //setMatrix(JSON.parse(JSON.stringify(matrix)));
-        //setCurrentKey(strKey);
-        setDisplayRecord(matrix[strKey])
 
-        console.log("preBook "+strKey)
+        let record = matrix[strKey];
+
+       record.title=strKey;
+       
+        setDisplayRecord(record)
+
+        let jTXN = buildTransaction(record);
+
+        matrix[strKey].balance=jTXN.balance;
+
+        console.log("preBook "+JSON.stringify(jTXN));
     }
     
     function doBook(strKey) {
@@ -206,11 +215,11 @@ export default function Status() {
 
 
     
-    //let form={};
-    // side = debit or credit
+    
+    // side debit or credit   or    debitA or creditEQL
     function bufferAmount(strKey,field,value,side) {
 
-        console.log("ENTER bufferAmount: in "+strKey+ " change amount "+field+" to "+value+" at "+side);    
+       // console.log("ENTER bufferAmount: in "+strKey+ " change amount "+field+" to "+value+" at "+side);    
         let record = matrix[strKey];
         record[side][field]=value;
 
@@ -218,7 +227,7 @@ export default function Status() {
     }
 
     function bufferField(strKey,field,value) {
-        console.log("in "+strKey+ " change field "+field+" to "+value);    
+        // console.log("in "+strKey+ " change field "+field+" to "+value);    
         let record = matrix[strKey];
         record[field]=value;
 
@@ -229,12 +238,14 @@ export default function Status() {
 
     function BookingForm({ strKey, form, preBook}) {
 
+        let arrCreditEQL = Object.keys(form.creditEQL);
         let arrCredit = Object.keys(form.credit);
+        let arrDebitA = Object.keys(form.debitA);
         let arrDebit = Object.keys(form.debit);
     
         return( <div><div className="attrLine"></div>
             <div className="attrLine">
-                <div className="FIELD LTXT"> {strKey}</div>
+                <div className="FIELD L280"> {strKey}</div>
     
                 <div className="FIELD NAME">
                     <input id="dateBooked" type="date" defaultValue={form.date} onChange={((e) => bufferField(strKey,'date',e.target.value))}/>
@@ -243,15 +254,15 @@ export default function Status() {
                         
                 <div className="FIELD SYMB" >Sender</div>
                 <input type ="text" className="key MOAM" defaultValue={form.sender} onChange={((e) => bufferField(strKey,'sender',e.target.value))}/>
-                <div className="FIELD TAG" ></div>
+                <div className="FIELD SEP" ></div>
     
                 <div className="FIELD SYMB" >Zeitraum</div>
                 <input type ="text" className="key MOAM" defaultValue={form.reason} onChange={((e) => bufferField(strKey,'reason',e.target.value))}/>
-                <div className="FIELD TAG" ></div>
+                <div className="FIELD SEP" ></div>
     
                 <div className="FIELD SYMB" >Grund</div>
                 <input type ="text" className="key MOAM" defaultValue={form.refCode} onChange={((e) => bufferField(strKey,'refCode',e.target.value))}/>
-                <div className="FIELD TAG" ></div>
+                <div className="FIELD SEP" ></div>
                 
             </div>
             <div className="attrLine">
@@ -260,15 +271,29 @@ export default function Status() {
                     (<div>
                         <div className="FIELD TAG" > {acct}</div>
                         <input type ="number" className="key MOAM" defaultValue={form.credit[acct]} onChange={((e) => bufferAmount(strKey,acct,e.target.value,'credit'))} />    
-                        <div className="FIELD TAG" ></div>
+                        <div className="FIELD SEP" ></div>
                     </div>)
                 ))}
-                AN
+                {arrDebitA.map((acct)=>(
+                    (<div>
+                        <div className="FIELD TAG" > {acct}</div>
+                        <input type ="number" className="key MOAM" defaultValue={form.debitA[acct]} onChange={((e) => bufferAmount(strKey,acct,e.target.value,'debitA'))} />    
+                        <div className="FIELD SEP" ></div>
+                    </div>)
+                ))}
+                <div className="FIELD TAG" >AN</div>
                 {arrDebit.map((acct)=>(
                     (<div>
                         <div className="FIELD TAG" > {acct}</div>
                         <input type ="number" className="key MOAM" defaultValue={form.debit[acct]} onChange={((e) => bufferAmount(strKey,acct,e.target.value,'debit'))} />    
-                        <div className="FIELD TAG" ></div>
+                        <div className="FIELD SEP" ></div>
+                    </div>)
+                ))}
+                 {arrCreditEQL.map((acct)=>(
+                    (<div>
+                        <div className="FIELD TAG" > {acct}</div>
+                        <input type ="number" className="key MOAM" defaultValue={form.creditEQL[acct]} onChange={((e) => bufferAmount(strKey,acct,e.target.value,'creditEQL'))} />    
+                        <div className="FIELD SEP" ></div>
                     </div>)
                 ))}
                 
@@ -283,12 +308,14 @@ export default function Status() {
     
     function BookingDisplay({ strKey, form, doBook}) {
 
+        let arrCreditEQL = Object.keys(form.creditEQL);
         let arrCredit = Object.keys(form.credit);
+        let arrDebitA = Object.keys(form.debitA);
         let arrDebit = Object.keys(form.debit);
     
         return( <div><div className="attrLine"></div>
             <div className="attrLine">
-                <div className="FIELD LTXT"> {strKey}</div>
+                <div className="FIELD L280"> {form.title}</div>
     
                 <div className="FIELD NAME">
                 <div className="FIELD SYMB" >{form.date}</div>
@@ -296,32 +323,49 @@ export default function Status() {
                         
                 <div className="FIELD SYMB" >Sender</div>
                 <div className="FIELD SYMB" >{form.sender}</div>
-                <div className="FIELD TAG" ></div>
+                <div className="FIELD SEP" ></div>
     
                 <div className="FIELD SYMB" >Zeitraum</div>
                 <div className="FIELD SYMB" >{form.reason}</div>
-                <div className="FIELD TAG" ></div>
+                <div className="FIELD SEP" ></div>
     
                 <div className="FIELD SYMB" >Grund</div>
                 <div className="FIELD SYMB" >{form.refCode}</div>
-                <div className="FIELD TAG" ></div>
+                <div className="FIELD SEP" ></div>
                 
+                <div className="FIELD SYMB" >Balance</div>
+                <div className="FIELD SYMB" >{form.balance}</div>
+                <div className="FIELD SEP" ></div>
             </div>
             <div className="attrLine">
       
                 {arrCredit.map((acct)=>(
                     (<div>
                         <div className="FIELD TAG" > {acct}</div>
-                        <div className="FIELD MOAM" >{form.credit[acct]}</div>
-                        <div className="FIELD TAG" ></div>
+                        <div className="FIELD SYMB" >{form.credit[acct]}</div>
+                        <div className="FIELD SEP" ></div>
                     </div>)
                 ))}
-                AN
+                {arrDebitA.map((acct)=>(
+                    (<div>
+                        <div className="FIELD TAG" > {acct}</div>
+                        <div className="FIELD SYMB" >{form.debitA[acct]}</div>
+                        <div className="FIELD SEP" ></div>
+                    </div>)
+                ))}
+                <div className="FIELD TAG" > AN </div>
                 {arrDebit.map((acct)=>(
                     (<div>
                         <div className="FIELD TAG" > {acct}</div>
-                        <div className="FIELD MOAM" >{form.debit[acct]}</div>
-                        <div className="FIELD TAG" ></div>
+                        <div className="FIELD SYMB" >{form.debit[acct]}</div>
+                        <div className="FIELD SEP" ></div>
+                    </div>)
+                ))}
+                {arrCreditEQL.map((acct)=>(
+                    (<div>
+                        <div className="FIELD TAG" > {acct}</div>
+                        <div className="FIELD SYMB" >{form.creditEQL[acct]}</div>
+                        <div className="FIELD SEP" ></div>
                     </div>)
                 ))}
                                 
