@@ -269,10 +269,10 @@ export default function Status() {
                         <div className="FIELD SEP" ></div>
                     </div>)
                 ))}
-                {arrDebitA.map((acct)=>(
+                 {arrCreditEQL.map((acct)=>(
                     (<div>
                         <div className="FIELD TAG" > {acct}</div>
-                        <input type ="number" className="key MOAM" defaultValue={form.debitA[acct]} onChange={((e) => bufferAmount(strKey,acct,e.target.value,'debitA'))} />    
+                        <input type ="number" className="key MOAM" defaultValue={form.creditEQL[acct]} onChange={((e) => bufferAmount(strKey,acct,e.target.value,'creditEQL'))} />    
                         <div className="FIELD SEP" ></div>
                     </div>)
                 ))}
@@ -284,10 +284,10 @@ export default function Status() {
                         <div className="FIELD SEP" ></div>
                     </div>)
                 ))}
-                 {arrCreditEQL.map((acct)=>(
+                {arrDebitA.map((acct)=>(
                     (<div>
                         <div className="FIELD TAG" > {acct}</div>
-                        <input type ="number" className="key MOAM" defaultValue={form.creditEQL[acct]} onChange={((e) => bufferAmount(strKey,acct,e.target.value,'creditEQL'))} />    
+                        <input type ="number" className="key MOAM" defaultValue={form.debitA[acct]} onChange={((e) => bufferAmount(strKey,acct,e.target.value,'debitA'))} />    
                         <div className="FIELD SEP" ></div>
                     </div>)
                 ))}
@@ -341,10 +341,10 @@ export default function Status() {
                         <div className="FIELD SEP" ></div>
                     </div>)
                 ))}
-                {arrDebitA.map((acct)=>(
+                {arrCreditEQL.map((acct)=>(
                     (<div>
                         <div className="FIELD TAG" > {acct}</div>
-                        <div className="FIELD MOAM" >{form.debitA[acct]}</div>
+                        <div className="FIELD MOAM" >{form.creditEQL[acct]}</div>
                         <div className="FIELD SEP" ></div>
                     </div>)
                 ))}
@@ -356,10 +356,10 @@ export default function Status() {
                         <div className="FIELD SEP" ></div>
                     </div>)
                 ))}
-                {arrCreditEQL.map((acct)=>(
+                {arrDebitA.map((acct)=>(
                     (<div>
                         <div className="FIELD TAG" > {acct}</div>
-                        <div className="FIELD MOAM" >{form.creditEQL[acct]}</div>
+                        <div className="FIELD MOAM" >{form.debitA[acct]}</div>
                         <div className="FIELD SEP" ></div>
                     </div>)
                 ))}
