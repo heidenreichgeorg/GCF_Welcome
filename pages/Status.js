@@ -243,7 +243,7 @@ export default function Status() {
                 <div className="FIELD L280"> {strKey}</div>
     
                 <div className="FIELD NAME">
-                    <input id="dateBooked" type="date" defaultValue={form.date} onChange={((e) => bufferField(strKey,'date',e.target.value))}/>
+                    <input  className="key SNAM" id="dateBooked" type="date" defaultValue={form.date} onChange={((e) => bufferField(strKey,'date',e.target.value))}/>
                 </div>
     
                         
@@ -313,7 +313,7 @@ export default function Status() {
                 <div className="FIELD L280"> {form.title}</div>
     
                 <div className="FIELD NAME">
-                <div className="FIELD SYMB" >{form.date}</div>
+                <div className="FIELD DATE" >{form.date}</div>
                 </div>
                         
                 <div className="FIELD SYMB" >Sender</div>
@@ -433,7 +433,7 @@ function StatusRow({ am1,tx1, am2, tx2, am3, tx3, d, n, l, click}) {
             <div className="FIELD SEP"> &nbsp;</div>
             <div className="FIELD MOAM"> {cents2EU(am3)}</div>
             <div className="FIELD SYMB" onClick={(e)=>showAccount(tx3)}> {tx3}</div>
-            <div className="FIELD SEP"> &nbsp;</div>
+            <div className="FIELD DASH"> &nbsp;</div>
             <div className="FIELD SEP"> &nbsp;</div>
             <div className="FIELD SYMB"> {d}</div>
             <div className="FIELD NAME"> {n}</div>
