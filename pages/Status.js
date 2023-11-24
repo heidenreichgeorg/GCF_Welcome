@@ -23,12 +23,14 @@ import { makeStatusData }  from '../modules/App';
 
 export default function Status() {
     
+    const predefinedTXN = {}
+
     const [sheet, setSheet]  = useState()
     const [ year, setYear]   = useState()
     const [client,setClient] = useState()
     const { session, status } = useSession()
     const [displayRecord,setDisplayRecord] = useState({ creditEQL:{}, credit:{}, debitA:{}, debit:{}})
-    const [matrix,setMatrix] = useState({})
+    const [matrix,setMatrix] = useState(predefinedTXN )
 
     
     useEffect(() => {
