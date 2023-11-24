@@ -386,7 +386,7 @@ export default function Status() {
         <Screen prevFunc={noFunc} nextFunc={noFunc} tabSelector={tabHeaders}  tabName={tabName}> 
            
 
-            <div className="FIELD" key={"Status"} id={'Overview0'} style= {{ 'display': aPages[0]}} >
+            <div className="FIELD" key={"Dashboard"} id={'Overview0'} style= {{ 'display': aPages[0]}} >
                 <StatusRow am1={page.Assets} am2={page.Gain}  am3={page.eqliab}/>
                 {
                     report.map((row,l) => (
@@ -402,7 +402,7 @@ export default function Status() {
 
 
             {Object.keys(matrix).map((strKey,index)=>( 
-                <div className="FIELD" key={"Status"} id={'Overview'+(index+1)} style= {{ 'display': aPages[index+1]}} > 
+                <div className="FIELD" key={"Form"+index} id={'Overview'+(index+1)} style= {{ 'display': aPages[index+1]}} > 
                     <div className="attrLine"/>
                     <BookingForm    strKey={strKey}  form={matrix[strKey]} preBook={preBook} />
                     <BookingDisplay strKey={strKey}  form={displayRecord}  doBook={doBook} /> 
