@@ -23,6 +23,7 @@ import { makeStatusData }  from '../modules/App';
 
 export default function Status() {
     
+
     const predefinedTXN = {}
 
     const [sheet, setSheet]  = useState()
@@ -65,6 +66,13 @@ export default function Status() {
                 </div>
             </div>        
     );
+
+
+    // load pattern file
+    let patternFile =     session.root + session.year + session.client + "pattern.json";
+    console.log(patternFile);
+    // setMatrix(pattern);
+
     
     function noFunc() {  console.log("CLICK NO");  }
     function prevFunc() {console.log("CLICK PREVIOUS"); window.location.href="/Partner?client="+client+"&year="+year; } 
