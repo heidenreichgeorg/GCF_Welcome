@@ -25,6 +25,7 @@ export default function Status() {
     
 
     const predefinedTXN = {}
+            
 
     const [sheet, setSheet]  = useState()
     const [ year, setYear]   = useState()
@@ -38,6 +39,7 @@ export default function Status() {
         if(status !== 'success') return;
         setYear(session.year);
         setClient(session.client);
+        setMatrix(session.txnPattern);
         let state=getSession();
         if(state && Object.keys(state).length>5) {
             setSheet(state.generated);
@@ -68,10 +70,6 @@ export default function Status() {
     );
 
 
-    // load pattern file
-    let patternFile =     session.root + session.year + session.client + "pattern.json";
-    console.log(patternFile);
-    // setMatrix(pattern);
 
     
     function noFunc() {  console.log("CLICK NO");  }
@@ -385,7 +383,7 @@ export default function Status() {
     let report = sheet_status.report;
 
 
-    let tabHeaders = Object.keys(matrix);
+    let tabHeaders = matrix ? Object.keys(matrix) : [];
     tabHeaders.unshift('Dashboard');
     let aPages = ['block'];
     for(let p=1;p<tabHeaders.length;p++) aPages[p]='none'; 
@@ -411,13 +409,13 @@ export default function Status() {
             </div>
 
 
-            {Object.keys(matrix).map((strKey,index)=>( 
+            {matrix ? Object.keys(matrix).map((strKey,index)=>( 
                 <div className="FIELD" key={"Form"+index} id={'Overview'+(index+1)} style= {{ 'display': aPages[index+1]}} > 
                     <div className="attrLine"/>
                     <BookingForm    strKey={strKey}  form={matrix[strKey]} preBook={preBook} />
                     <BookingDisplay strKey={strKey}  form={displayRecord}  doBook={doBook} /> 
                 </div>
-            ))}
+            )) : ""}
         
             
             <div className="attrLine"/>
