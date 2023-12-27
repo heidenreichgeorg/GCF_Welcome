@@ -14,7 +14,7 @@ import { makeStatusData }  from '../modules/App';
 /* global BigInt */
 
 // matrix format 
-// { 'date':"", 'sender':"Sender", 'refAcct':"", 'reason':"", 'refCode':"", 'debit':{'name':VALUE}, credit:{ 'name':VALUE}}
+// { 'date':"", 'sender':"Sender", 'refAcct':"", 'reason':"", 'refCode':"", 'debit':{'name':VALUE}, credit:{ 'name':VALUE},'txt2':"Absender",'txt3':"Zeit",'txt4':"Objekt"}
 
 // buildTransaction will generate the 
 // flow format 
@@ -126,6 +126,7 @@ export default function Status() {
         return Object.keys(side).map((acct)=>({'name':acct, 'value':(side[acct]&&side[acct].length>0 ? cents2EU(bigUSMoney(side[acct],factor)):"0")}));
     }
 
+    // generate FLOW FORMAT for booking
     function buildTransaction(simpleTXN) {
         let flow = { 'date':simpleTXN.date, 
                      'sender':simpleTXN.sender,
@@ -269,7 +270,14 @@ export default function Status() {
         let arrDebit = Object.keys(form.debit);
 
         let autoAcct = getLastAccount(form);
-    
+ 
+        let txt2='Sender'; if(form.txt2) txt2=form.txt2;
+        let txt3='Zeit'; if(form.txt3) txt3=form.txt3;
+        let txt4='Grund'; if(form.txt4) txt4=form.txt4;
+        
+
+        console.log("FORM = "+JSON.stringify(form));
+
         return( <div><div className="attrLine"></div>
             <div className="attrLine">
                 <div className="FIELD L280"> {strKey}</div>
@@ -299,15 +307,15 @@ export default function Status() {
                 </div>
     
                         
-                <div className="FIELD SYMB" >Sender</div>
+                <div className="FIELD SYMB" >{txt2}</div>
                 <input type ="text" className="key MOAM" defaultValue={form.sender} onChange={((e) => bufferField(strKey,'sender',e.target.value))}/>
                 <div className="FIELD SEP" ></div>
     
-                <div className="FIELD SYMB" >Zeitraum</div>
+                <div className="FIELD SYMB" >{txt3}</div>
                 <input type ="text" className="key MOAM" defaultValue={form.reason} onChange={((e) => bufferField(strKey,'reason',e.target.value))}/>
                 <div className="FIELD SEP" ></div>
     
-                <div className="FIELD SYMB" >Grund</div>
+                <div className="FIELD SYMB" >{txt4}</div>
                 <input type ="text" className="key MOAM" defaultValue={form.refCode} onChange={((e) => bufferField(strKey,'refCode',e.target.value))}/>
                 <div className="FIELD SEP" ></div>
                 
@@ -362,6 +370,11 @@ export default function Status() {
 
         let autoAcct = getLastAccount(form);
 
+        let txt2='Sender'; if(form.txt2) txt2=form.txt2;
+        let txt3='Zeit'; if(form.txt3) txt3=form.txt3;
+        let txt4='Grund'; if(form.txt4) txt4=form.txt4;
+
+
         return( <div><div className="attrLine"></div>
             <div className="attrLine">
                 <div className="FIELD L280"> {form.title}</div>
@@ -370,15 +383,15 @@ export default function Status() {
                 <div className="FIELD DATE" >{form.date}</div>
                 </div>
                         
-                <div className="FIELD SYMB" >Sender</div>
+                <div className="FIELD SYMB" >{txt2}</div>
                 <div className="FIELD TEAM" >{form.sender}</div>
                 <div className="FIELD SEP" ></div>
     
-                <div className="FIELD SYMB" >Zeitraum</div>
+                <div className="FIELD SYMB" >{txt3}</div>
                 <div className="FIELD TEAM" >{form.reason}</div>
                 <div className="FIELD SEP" ></div>
     
-                <div className="FIELD SYMB" >Grund</div>
+                <div className="FIELD SYMB" >{txt4}</div>
                 <div className="FIELD TEAM" >{form.refCode}</div>
                 <div className="FIELD SEP" ></div>
                 
