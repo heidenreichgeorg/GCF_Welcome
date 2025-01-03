@@ -1225,6 +1225,11 @@ let iSumLeft=BigInt(0);
 let iSumRite=BigInt(0);
 
 
+function TXNReceiptSum(args) {
+    return TXNReceipt(args.text,args.jAmounts,args.jColumnHeads,null,args.id,args.removeCol,D_History,-1,0,null);
+}
+
+
 function TXNReceipt(text,jAmounts,jColumnHeads,jSum,id,removeCol,name,index,currLine,setCurrLine) {
     
     Object.keys(jAmounts).forEach(acct=>{
@@ -1275,8 +1280,8 @@ function TXNReceiptTotal(textSum,name,year,textYearEnd) {
                                         <div className="FIELD NAME" draggable="true">{name}</div>
                                         <div className="FIELD NAME"></div>
                                         <div className="FIELD MOAM" draggable="true">{cents20EU(iSumLeft)}</div> 
-                                        <div className="FIELD MOAM" draggable="true">{cents20EU(iSumRite)}</div> 
-                                        <div className="FIELD MOAM" draggable="true">{cents20EU(iSumLeft-iSumRite)}</div> 
+                                        <div className="FIELD MOAM" draggable="true">-{cents20EU(iSumRite)}</div> 
+                                        <div className="FIELD MOAM" draggable="true">={cents20EU(iSumLeft-iSumRite)}</div> 
                                         <div className="FIELD SEP" >&nbsp;</div>
                                         <div className="FIELD NAME">{textYearEnd}</div>
             </div>
@@ -1284,10 +1289,6 @@ function TXNReceiptTotal(textSum,name,year,textYearEnd) {
     )
 }
 function nop() {}
-
-function TXNReceiptSum(args) {
-    return TXNReceipt(args.text,args.jAmounts,args.jColumnHeads,null,args.id,args.removeCol,D_History,-1,0,null);
-}
 
 /*
 function HistoryRow(args) { 
