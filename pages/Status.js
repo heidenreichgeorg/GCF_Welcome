@@ -22,6 +22,7 @@ import { makeBalance, makeHGBReport,makeStatusData }  from '../modules/App';
 export default function Status() {
     
 
+    // 65 Buchungsfälle
     const predefinedTXN = {}
             
 
