@@ -1,5 +1,25 @@
 
+/*
 
+bun upgrade
+bun install
+bun run dev
+
+
+When encountering an "npm run dev missing script" error in your NodeJS project, 
+the primary cause is that the `dev` script is not defined within the `scripts` section of your `package.json` file. 
+To resolve this, open your `package.json` and locate (or create) the `"scripts"` object. 
+Inside this object, you need to add a key-value pair for `"dev"`. 
+The value should be the command you intend to execute for development. 
+Common examples include `"node server.js"` if your main server file is `server.js`, `"nodemon server.js"` for automatic restarts during development, 
+or a build command like `"webpack --watch"` for front-end projects. For instance, 
+your `package.json` might look like: 
+`{"name": "my-app", 
+  "scripts": {"dev": "nodemon index.js", 
+    "start": "node index.js"}}`. 
+After adding or correcting the script,  save the file and try `npm run dev` again. 
+Ensure the path in the script accurately points to your development entry file or command.
+*/
 
 
 const PFX_ASSETS = 'A';
@@ -30,6 +50,7 @@ import { makeBalance, makeHGBReport,makeStatusData }  from '../modules/App';
 // this format is for AccountTemplateRow and setTxn - the external book method
 export default function Status() {
     
+
 
     // 65 Buchungsfälle
     const predefinedTXN = {
@@ -289,47 +310,6 @@ export default function Status() {
     }
 
     
-    function handleXLSave() {
-        
-        const rqHeaders = {  'Accept': 'application/octet-stream',
-                             'Access-Control-Allow-Origin':'*',
-                             'Access-Control-Allow-Headers':'Origin, X-Requested-With, Content-Type, Accept, Authorization' };
-
-        console.log("1110 Status.handleXLSave sessionId = "+session.id);
-        
-
-        // is it session.client or client ???
-        // is it session.year or year ???
-
-        const rqOptions = { method: 'GET', headers: rqHeaders, mode:'cors'};
-        if(client && year) try {                
-            fetch(`${REACT_APP_API_HOST}/EXCEL?partner=${partner}&client=${client}&year=${year}`, rqOptions)
-            .then((response) => response.blob())
-            .then((blob) => URL.createObjectURL(blob))
-            .then((url) => console.log("1120 handleXLSave URL= "+ appendButton(url,"REPORT"+client+year+".XLSX")))
-            .catch((err) => console.error("1127 handleXLSave ERR "+err));           
-        } catch(err) { console.log("1117 GET /EXCEL handleXLSave:"+err);}
-        console.log("1130 Status.handleXLSave EXIT");
-    }
-
-/*
-    function makeXLSButton(url,client,year) { 
-        console.log("1196 makeXLSButton XLSX "+url);
-        if(client) {
-            if(year) {
-                let a = document.createElement('a');
-                a.href = url
-                a.download = "REPORT"+client+year+".XLSX";
-                a.style.display = 'block'; // was none
-                a.className = "key";
-                a.innerHTML = "Download";
-                document.body.appendChild(a); 
-                console.log("1198 downloadButton make button");
-            } else console.log("1197 makeXLSButton XLSX client("+client+"), NO year");
-        } else console.log("1195 makeXLSButton XLSX NO client");
-        return url;
-    }
-*/
 
 
 
@@ -1155,8 +1135,8 @@ export default function Status() {
 
 
     // extra footer buttons
-    let aFunc=[handleXLSave,handleJSONSave,handleWriteoffSave];
-    let aText=["Get XLSX","Get JSON","Get Writeoffs"];
+    let aFunc=[handleJSONSave,handleWriteoffSave];
+    let aText=["Get JSON","Get Writeoffs"];
     if(showAccount) {
         aFunc.push(funcKeepReceipt); aText.push(D_CarryOver);
         aFunc.push(funcHideReceipt); aText.push(page.DashBoard);
