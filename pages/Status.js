@@ -343,7 +343,7 @@ export default function Status() {
 
         console.log("1200 handleEmails");
 
-        
+        let jTXN = {'partner':session.partner,'client':session.client,'year':session.year}
 
         const requestOptions = {
                 method: 'POST',

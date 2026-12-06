@@ -1,5 +1,5 @@
 /* global BigInt */
-
+const debug=false;
 const debugFlagAssets=false;
 
 export function addEUMoney(strAdd,money) {
@@ -19,7 +19,7 @@ export function bigAssetValueChange(row,nFrom,nBefore) {
             var test = row[column];
             if(test && test.length > 0 && bigEUMoney(test) != 0n ) { // GH20261018
                 iValue=bigEUMoney(test); 
-                console.log("Money.bigAssetValueChange ASSET ("+column+") VALUE CHANGE="+iValue)
+                if(debug) console.log("Money.bigAssetValueChange ASSET ("+column+") VALUE CHANGE="+iValue)
                 run=false;
             }
             column++;
