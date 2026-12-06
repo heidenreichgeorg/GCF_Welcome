@@ -34,6 +34,8 @@ import { bigAssetValueChange,bigEUMoney,bigUSMoney,sCents20EU,sCents2EU }  from 
 import { CSEP, CDOT, D_Balance, D_Carry, D_CarryOver, D_Page, D_Partner, D_FixAss, D_History, D_Report, D_Schema, J_ACCT, SCREENLINES, X_ASSET_CAPTAX, X_ASSET_UNPCAP, X_ASSETS, X_JOINTLOSS } from '../modules/terms.js'
 import { book,prepareTXN,makeHistory, symbolic, L_COLUMN, T_COLUMN }  from '../modules/writeModule';
 import { makeBalance, makeHGBReport,makeStatusData }  from '../modules/App';
+// import { fetchLatestEmails } from '../modules/txnMailer.js';
+
 
 // the ORIGINAL FORMAT from journal sheet is 
 // columns format CSV with these columns 
@@ -424,6 +426,43 @@ export default function Status() {
         //window.open("/History?client=HGKG&year=2023&APATTERN="+shrtName+"&SELECTALL=1"); 
     }
 
+    /**************************************************************************************** */
+
+    function handleEmails() {
+
+        console.log("1200 handleEmails");
+
+        
+
+        const requestOptions = {
+                method: 'POST',
+                headers: {  'Accept': 'application/json'
+                            ,'Content-Type': 'application/json'
+                            ,'withCredentials':'true' // GH20230226
+                            ,'Access-Control-Allow-Origin': '*' // GH20230226
+                            ,'Access-Control-Allow-Headers':'Origin, X-Requested-With, Content-Type, Accept,withCredentials' // GH20230226
+                            ,'mode':'cors'
+                        },
+                body: JSON.stringify(jTXN)
+        };
+
+        console.log("1206 handleEmails EMAIL REQUEST "+JSON.stringify(requestOptions));
+
+        fetch(`${REACT_APP_API_HOST}/EMAIL?sessionId=${session.id}`, requestOptions)
+            .then(data => data.json())
+            .then(body => { console.log("1208 handleEmails EMAIL RESULT "+JSON.stringify(body));
+            
+
+                location.reload(true);
+            }) .catch((e) => {
+                //console.log("1209 EMAIL handleEmails ERROR ");
+                //setStatus('error')
+                console.log("1209 EMAIL handleEmails ERROR "+e.toString());
+            });
+    }
+
+
+    
 
     /**************************************************************************************** */
 
@@ -1135,8 +1174,8 @@ export default function Status() {
 
 
     // extra footer buttons
-    let aFunc=[handleJSONSave,handleWriteoffSave];
-    let aText=["Get JSON","Get Writeoffs"];
+    let aFunc=[handleJSONSave,handleWriteoffSave,handleEmails];
+    let aText=["Get JSON","Get Writeoffs","Get Emails"];
     if(showAccount) {
         aFunc.push(funcKeepReceipt); aText.push(D_CarryOver);
         aFunc.push(funcHideReceipt); aText.push(page.DashBoard);
