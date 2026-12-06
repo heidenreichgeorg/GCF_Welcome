@@ -4,7 +4,7 @@ const debugFlagAUTH=1;
 // Next.js API route support: https://nextjs.org/docs/api-routes/introduction
 import type { NextApiRequest, NextApiResponse } from 'next'
 
-import {fetchLatestEmails } from '../../modules/txnMailer'
+import {fetchLatestEmail } from '../../modules/txnMailer'
 import { strSymbol,timeSymbol } from '../../modules/login'
 import {  init, signIn } from '../../modules/serverSession'
 
@@ -78,7 +78,7 @@ export default function handler(
 
 function receiveEmails(session:any, res:NextApiResponse<any>,jData:any) {
 
-    fetchLatestEmails();
+    let strSession = fetchLatestEmail();
 
     console.log("0088 EMAIL "+JSON.stringify(jData));
 
