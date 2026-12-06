@@ -23,15 +23,18 @@
     "imapflow": "^2.12.2",
     "mailparser": "^3.15.1",
     "mongodb": "^7.9.1",
+    "net": "^1.0.2",
     "next": "^16.4.6",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tls": "^0.0.1",
+    "url": "^0.11.4"
   },
   "devDependencies": {
     "@types/node": "^24",
-    "typescript": "^6.0.3",
     "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0"
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^6.0.3"
   },
   "allowScripts": {
     "protobufjs@7.6.6": true,
