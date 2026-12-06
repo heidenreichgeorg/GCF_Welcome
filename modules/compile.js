@@ -1138,7 +1138,7 @@ function iAccount(strAccountName,arrAcctNames) {
         index=parseInt(arrAcctNames.map((strName,i) => (strAccountName==strName?(""+i):" ")).join('').trim());
         if(debugFlag) console.log("     iAccount("+strAccountName+") = "+index);
     } catch(e) {
-        console.err("compile.iAccount("+strAccountName+") failed.");
+        console.error("compile.iAccount("+strAccountName+") failed.");
     }
     return index;
 }

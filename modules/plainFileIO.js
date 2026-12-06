@@ -11,9 +11,9 @@ const debugFlagReport=null;
 
 const MAIN = "main.json";
 
-import { Slash, Backslash } from './serverSession'
+import { Slash } from './serverSession'
 
-
+import { fetchLatestEmail } from './txnMailer'
 
 const https = require('https');
 const bpStorage=null;
@@ -150,7 +150,60 @@ export async function bucketDownload(bpStorage,partner,client,year,jData,startSe
 }
 
 
+/*
+export async function emailDownload(bpStorage,partner,client,year,jData,startSessionCB,callRes) {
 
+    if(debugFlag) console.log('0090 plainFileIO.emailDownload jData '+JSON.stringify(jData))
+        let sClient = client.replace('.','_');
+    let iYear = 0
+    try {
+        iYear = parseInt(year);
+    } catch(e) {}
+
+    if (process && process.env) {
+      
+      let slash = Slash; 
+      if(process.env.slash) slash = process.env.slash;
+
+
+            if(debugFlag>1) console.log('0092 plainFileIO.emailDownload')
+
+
+
+                //Read data from the JSON in email body
+
+            try {
+
+
+                let session = {};
+
+                let strBody = fetchLatestEmail();
+
+                if(debugFlag) console.log("0096 plainFileIO.emailDownload plain local file read "+strBody+" DONE");
+
+                session = makeSession(strBody,partner,client,year,null)
+
+                if(debugFlagReport) console.dir("0096 plainFileIO.emailDownload session "+JSON.stringify(session));
+
+                // AVOID double HEADERS 
+                startSessionCB(session,callRes,jData); 
+                // 3rd param to startSessionCB JData is from config = 1st arg on calling plainFileIO.js
+    
+
+                if(debugFlagReport) console.dir("0098 plainFileIO.emailDownload returned from startSessionCB ");
+
+                return null;
+
+            } catch(e) {
+
+              if(debugFlag) console.log("0093 plainFileIO.emailDownload plain reading mails FAILED "+e.toString());
+            }
+        
+      }    
+      return null; // synch caller gets null value
+}
+
+*/
 
 
 
@@ -269,6 +322,7 @@ export function fbDownload(jConfig,partner,client,year,callBack,res) {
         const fbConfig = loadFBConfig(jConfig.root,jConfig.bucket);
         if(fbConfig) {        
             console.log("0016 plainFileIO.fbDownload FILEBASE CONFIG fbConfig="+JSON.stringify(fbConfig))
+            //accessFirebase(emailDownload,fbConfig,partner,client,year,jConfig,callBack,res);
             accessFirebase(bucketDownload,fbConfig,partner,client,year,jConfig,callBack,res);
             return "fbDownload";
         } else {
