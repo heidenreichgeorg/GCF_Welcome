@@ -17,7 +17,7 @@ const client = new ImapFlow({
     secure: true, // Enforces implicit SSL/TLS for Port 993
     auth: {
         user: 'txnmailer@bexar.de', 
-        pass: process.env.txnmailer
+        pass: process.env.txnMailer
     },
     logger: false // Set to true if you want detailed IMAP protocol logs
 });
