@@ -431,9 +431,7 @@ export default function Status() {
     function handleEmails() {
 
         console.log("1200 handleEmails");
-
-        let jTXN = {'partner':session.partner,'client':session.client,'year':session.year}
-
+        
         const requestOptions = {
                 method: 'POST',
                 headers: {  'Accept': 'application/json'
@@ -443,12 +441,16 @@ export default function Status() {
                             ,'Access-Control-Allow-Headers':'Origin, X-Requested-With, Content-Type, Accept,withCredentials' // GH20230226
                             ,'mode':'cors'
                         },
-                body: JSON.stringify(jTXN)
+                body: JSON.stringify(session)
         };
+        console.log("1202 handleEmails EMAIL REQUEST "+JSON.stringify(requestOptions));
 
-        console.log("1206 handleEmails EMAIL REQUEST "+JSON.stringify(requestOptions));
 
-        fetch(`${REACT_APP_API_HOST}/EMAIL?sessionId=${session.id}`, requestOptions)
+        let strParam=`partner=${partner}&client=${session.client}&year=${session.year}`
+        console.log("1204 handleEmails EMAIL PARAMS "+strParam);
+        
+
+        fetch(`${REACT_APP_API_HOST}/EMAIL?${strParam}`, requestOptions)
             .then(data => data.json())
             .then(body => { console.log("1208 handleEmails EMAIL RESULT "+JSON.stringify(body));
             

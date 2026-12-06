@@ -4,12 +4,46 @@ const debugFlagAUTH=1;
 // Next.js API route support: https://nextjs.org/docs/api-routes/introduction
 import type { NextApiRequest, NextApiResponse } from 'next'
 
+import {fetchLatestEmails } from '../../modules/txnMailer'
+import { strSymbol,timeSymbol } from '../../modules/login'
+import {  init, signIn } from '../../modules/serverSession'
 
-import { currentHash } from '../../modules/login'
-import {  init, signIn, startSessionJSON } from '../../modules/serverSession'
+let config:string|null;
 
 
-let config = null;
+// data that can be computed synchronously
+let reqBody:String[] | null;
+
+var partner:string|string[]|undefined;
+var client:string|string[]|undefined;
+var year:string|string[]|undefined;
+let sessionTime="";
+let nextSessionId= "";
+
+
+export default function handler(
+  req: NextApiRequest,
+  res: NextApiResponse<any>
+) {
+  console.log("DOWNLOAD.handler "+JSON.stringify(req.query));
+  sessionTime=timeSymbol();
+  nextSessionId= strSymbol(sessionTime+client+year+sessionTime);
+
+  let jConfig =  init(process.argv) as any; 
+
+  if(req && req.query && req.socket) {       
+  
+    partner = req.query.partner;
+    client =  req.query.client;
+    year = req.query.year;
+    const query:JSON = <JSON><unknown> { 'ext':'JSON', 'partner':partner, 'client':client, year:year  }
+    console.log("    EMAIL.handler "+JSON.stringify(query));
+
+      signIn(jConfig,query,req.socket.remoteAddress,res,receiveEmails); 
+  }
+  else res.json({ id: '0123', code : "NO VALID QUERY"})
+}
+/*
 
 export default function handler(
   req: NextApiRequest,
@@ -40,10 +74,14 @@ export default function handler(
   }
   else res.json({ id: '0123', code : "NO VALID QUERY"})
 }
-
+*/
 
 function receiveEmails(session:any, res:NextApiResponse<any>,jData:any) {
 
+    fetchLatestEmails();
+
     console.log("0088 EMAIL "+JSON.stringify(jData));
+
+
 
 }
