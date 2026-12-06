@@ -11,20 +11,26 @@ const { simpleParser } = require('mailparser');
 //
 
 
-const client = new ImapFlow({
-    host: 'imap.strato.de',
-    port: 993,
-    secure: true, // Enforces implicit SSL/TLS for Port 993
-    auth: {
-        user: 'txnmailer@bexar.de', 
-        pass: process.env.txnMailer
-    },
-    logger: false // Set to true if you want detailed IMAP protocol logs
-});
+function getClient() { 
+    return new ImapFlow({
+        host: 'imap.strato.de',
+        port: 993,
+        secure: true, // Enforces implicit SSL/TLS for Port 993
+        auth: {
+            user: 'txnmailer@bexar.de', 
+            pass: process.env.txnMailer
+        },
+        logger: false // Set to true if you want detailed IMAP protocol logs
+    })
+
+}
 
 export async function fetchLatestEmails() {
+
     try {
-        console.log('1010 Connecting to STRATO IMAP server.');
+        let client = getClient()
+
+        console.log('1010 Connecting to STRATO IMAP server ['+process.env.txnMailer+']');
 
         // Connect to imap.strato.de
         await client.connect();
