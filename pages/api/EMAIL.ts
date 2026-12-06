@@ -15,25 +15,25 @@ export default function handler(
   req: NextApiRequest,
   res: NextApiResponse<any>
 ) {
-  console.log("EMAIL.handler "+JSON.stringify(req.query));
+  console.log("0080 EMAIL.handler "+JSON.stringify(req.query));
 
   let jConfig =  init(process.argv) as any; // GH20221003 need to init for each module
-  console.log("0002 EMAIL.ts argv="+process.argv+"  jConfig="+JSON.stringify(jConfig));
+  console.log("0082 EMAIL.ts argv="+process.argv+"  jConfig="+JSON.stringify(jConfig));
 
   if(req && req.query && req.socket) {       
       
       const { partner, client, year, auth } = req.query;
       const query:JSON = <JSON><unknown> { 'partner':partner, 'client':client, 'year':year, 'auth':auth  }
-      console.log("0004 EMAIL.ts handler "+JSON.stringify(query)+" jConfig="+JSON.stringify(jConfig));
+      console.log("0084 EMAIL.ts handler "+JSON.stringify(query)+" jConfig="+JSON.stringify(jConfig));
     
       // NO sign-in login authenticat
       if(auth==currentHash(""+client+(""+partner),year)) {
         signIn(jConfig,query,req.socket.remoteAddress,res,receiveEmails); 
-        if(debugFlagAUTH) console.log("0006 good auth "+JSON.stringify(req.query));
+        if(debugFlagAUTH) console.log("0086 good auth "+JSON.stringify(req.query));
       } else  {
 
-        if(debugFlagAUTH) console.log("0005 no match "+JSON.stringify(query));
-        if(debugFlagAUTH) console.log("0005 wrong auth "+JSON.stringify(req.query));
+        if(debugFlagAUTH) console.log("0085 no match "+JSON.stringify(query));
+        if(debugFlagAUTH) console.log("0085 wrong auth "+JSON.stringify(req.query));
 
         res.json({ id: '0666', code : "NO VALID AUTH"})
       }
@@ -44,6 +44,6 @@ export default function handler(
 
 function receiveEmails(session:any, res:NextApiResponse<any>,jData:any) {
 
-    console.log("EMAIL "+JSON.stringify(jData));
+    console.log("0088 EMAIL "+JSON.stringify(jData));
 
 }

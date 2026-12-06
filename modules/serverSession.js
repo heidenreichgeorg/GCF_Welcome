@@ -84,7 +84,7 @@ export function startSessionJSON(session,res) {
 
 export function init(/*app,*/ argv) {
 
-    console.log("0000 ARGV= "+JSON.stringify(argv));
+    console.log("     init("+JSON.stringify(argv)+")");
    
     return processArgv(argv);
 }

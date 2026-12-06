@@ -17,11 +17,11 @@
 // SETTING THIS WILL VIOLATE PRIVACY AT THE ADMIN CONSOLE !!! 
 const debugFlagEquity=false;
 
-const debugFlagReport=true;
+const debugFlagReport=false;
 const debugFlagTax=false;
 
 
-const debugFlag=null;
+const debugFlag=false;
 const debugFlagAssets=true;
 const debugFlagRegular=null;
 
@@ -493,7 +493,6 @@ export function compile(sessionData) {
                                 if(debugFlagReport) {
                                     console.log("0300 BOOK  "+aLine.join(';'));
                                     console.log("0300 NAMES "+gNames.join(';'));
-                                    console.log();
                                 }
 
 
@@ -580,7 +579,7 @@ export function compile(sessionData) {
                                                     if(firstLine) {
                                                         // initialize the values with 0,00 if nothing is specified
                                                         if(strAmount==null || strAmount.length==0) strAmount="0";
-                                                        else if(!(strAmount==="0")) console.log("0312 FIRSTLINE OPEN "+acName+"="+strAmount);
+                                                        else if(!(strAmount==="0"))  if(debugFlagReport) console.log("0310 FIRSTLINE OPEN "+acName+"="+strAmount);
                                                     }
                                                     
                                                     try {
@@ -727,14 +726,14 @@ export function compile(sessionData) {
 
                                                     var nOTC = bigAssetValueIndex(aLine,nAset+1,iEqLiab,result[D_XBRL]); // regular OTC value column
 
-                                                    console.log("0352 RENT switches "+sSender+"  and  "+sAsset+ " to asset named ("+idnt+") gain in column "+nAset);
+                                                    if(debugFlagAssets) console.log("0352 RENT switches "+sSender+"  and  "+sAsset+ " to asset named ("+idnt+") gain in column "+nAset);
 
 
                                                     // GH20261119
                                                     // overriding to get net sales value
                                                     var iamnt = (nOTC>=J_ACCT && nOTC<iEqLiab && aLine[nOTC] && aLine[nOTC].length>0) ? bigEUMoney(aLine[nOTC]) :0n;
                                                     
-                                                    console.log("0352 RENT adds "+ aLine[nOTC] + " ("+iamnt.toString()+")to asset named ("+idnt+") with OTC in column "+nOTC);
+                                                    if(debugFlagAssets) console.log("0352 RENT adds "+ aLine[nOTC] + " ("+iamnt.toString()+")to asset named ("+idnt+") with OTC in column "+nOTC);
 
                                                     if(result[D_FixAss]) {
                                                         if(result[D_FixAss][idnt]) {
@@ -777,7 +776,7 @@ export function compile(sessionData) {
                                                     } else {
                                                         console.log("0355 RENT UNKNOWN ASSET "+idnt);
                                                     }
-                                                } catch(eRent) {console.log("0357 RENT("+aLine[1]+") "+eRent.toString());}
+                                                } catch(eRent) {if(debugFlagAssets) console.log("0357 RENT("+aLine[1]+") "+eRent.toString());}
                                                 
                                             } else if(refAcct==='YIELD') {
 
@@ -794,7 +793,7 @@ export function compile(sessionData) {
                                                         var depr = result[D_FixAss][idnt].depr;
                                                         var icurr = BigInt(result[D_FixAss][idnt].rest);
                                                         var iGain = 0n; try { iGain= BigInt(result[D_FixAss][idnt].gain); } catch(e) {
-                                                            console.dir("0321 SHEET LINE YIELD ("+idnt+"): "+err)
+                                                            if(debugFlagAssets) console.dir("0321 SHEET LINE YIELD ("+idnt+"): "+err)
                                                         }
 
                                                         // GH 20261018
@@ -1106,11 +1105,11 @@ export function compile(sessionData) {
     
     //if(debugFlag) console.log("0390 COMPILED         = "+JSON.stringify(Object.keys(balance)));
     if(debugFlag) console.log("0360 COMPILED HISTORY = "+JSON.stringify(Object.keys(balance[D_History])));
-    if(debugFlagPreBook) console.log("0370 COMPILED PRE_BOOK = "+JSON.stringify(balance[D_PreBook]));
+    if(debugFlagPreBook) console.log("0390 COMPILED PRE_BOOK = "+JSON.stringify(balance[D_PreBook]));
 
     if(debugFlagReport) { 
         let jHistory=balance[D_History];
-        Object.keys(jHistory).map((lineNo) => (console.log("0380 #"+lineNo+"= "+JSON.stringify(jHistory[lineNo])))) }
+        Object.keys(jHistory).map((lineNo) => (debugFlag ? console.log("0392 #"+lineNo+"= "+JSON.stringify(jHistory[lineNo])):"")) }
 
     return balance;
 
@@ -1305,12 +1304,12 @@ function sendBalance(balance) {
 
 
     if(debugFlagReport) {
-        console.log("0302 compile.js sendBalance ASSETS = "+JSON.stringify(aAssets));           
-        console.log("0304 compile.js sendBalance EQLIAB = "+JSON.stringify(aEqliab));           
-        console.log("0306 compile.js sendBalance EQLREG = "+JSON.stringify(aEqlreg));           
-        console.log("0308 compile.js sendBalance REGOTC = "+JSON.stringify(aRegOTC));           
-        console.log("0310 compile.js sendBalance REGFIN = "+JSON.stringify(aRegFin));           
-        console.log("0312 compile.js sendBalance EQLINC = "+JSON.stringify(aEqlinc));         
+        console.log("0362 compile.js sendBalance ASSETS = "+JSON.stringify(aAssets));           
+        console.log("0364 compile.js sendBalance EQLIAB = "+JSON.stringify(aEqliab));           
+        console.log("0366 compile.js sendBalance EQLREG = "+JSON.stringify(aEqlreg));           
+        console.log("0368 compile.js sendBalance REGOTC = "+JSON.stringify(aRegOTC));           
+        console.log("0370 compile.js sendBalance REGFIN = "+JSON.stringify(aRegFin));           
+        console.log("0372 compile.js sendBalance EQLINC = "+JSON.stringify(aEqlinc));         
      }
 
     // started addition with aEqlinc to preserve account name
@@ -1318,12 +1317,12 @@ function sendBalance(balance) {
     aEqlinc=Account.add(aEqlinc,""+Account.bigChange(aEqlsum));
 
     if(debugFlagReport) {
-       console.log("0314 compile.js sendBalance ASSETS = "+JSON.stringify(aAssets));           
-       console.log("0316 compile.js sendBalance EQLIAB = "+JSON.stringify(aEqliab));           
-       console.log("0318 compile.js sendBalance EQLREG = "+JSON.stringify(aEqlreg));           
-       console.log("0320 compile.js sendBalance REGOTC = "+JSON.stringify(aRegOTC));           
-       console.log("0322 compile.js sendBalance REGFIN = "+JSON.stringify(aRegFin));           
-       console.log("0324 compile.js sendBalance EQLINC = "+JSON.stringify(aEqlinc));         
+       console.log("0374 compile.js sendBalance ASSETS = "+JSON.stringify(aAssets));           
+       console.log("0376 compile.js sendBalance EQLIAB = "+JSON.stringify(aEqliab));           
+       console.log("0378 compile.js sendBalance EQLREG = "+JSON.stringify(aEqlreg));           
+       console.log("0380 compile.js sendBalance REGOTC = "+JSON.stringify(aRegOTC));           
+       console.log("0382 compile.js sendBalance REGFIN = "+JSON.stringify(aRegFin));           
+       console.log("0384 compile.js sendBalance EQLINC = "+JSON.stringify(aEqlinc));         
     }
         
     // set the yearEnd component in each gReport account
@@ -1557,7 +1556,6 @@ function sendBalance(balance) {
     // transfer page header footer information
     var page = makePage(balance); // side-effect
     if(debugFlagReport) console.log("compile.js sendBalance PAGE "+JSON.stringify(page));
-    if(debugFlagReport) console.log();
     gResponse[D_Page] = page;
 
     return gResponse;
@@ -1719,7 +1717,6 @@ function makePage(balance) {
             balance[D_Page] = page;
             // side-effect AND return value
 
-            if(debugFlag) console.log();
             if(debugFlag>1) console.log("compile makePage "+JSON.stringify(Object.keys(page)));
 
         } else console.error("compile makePage:  NO schema");
@@ -1807,9 +1804,7 @@ export function formatTXN(session,reqBody) {
     } else console.dir("0067 compile.js formatTXN() no TXN ");
 
     if(debugFlag) {
-        console.log();
         console.log("0068 formatTXN returns "+(bookingForm ? bookingForm.join(';'): "null"));
-        console.log();
     }
 
     return bookingForm;
