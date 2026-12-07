@@ -4,7 +4,7 @@ import * as fs from 'fs';
 
 
 // debugFlag level violates admin confidentiality
-const debugFlag=null;
+const debugFlag=true;
 
 // SETTING THIS WILL VIOLATE PRIVACY AT ADMIN CONSOLE
 const debugFlagReport=null;
@@ -13,10 +13,15 @@ const MAIN = "main.json";
 
 import { Slash } from './serverSession'
 
-import { fetchLatestEmail } from './txnMailer'
+// import { fetchLatestEmail } from './txnMailer' // causes isses with CommonJS
+// const mailer = require('./txnMailer');
 
 const https = require('https');
 const bpStorage=null;
+
+
+import { REACT_APP_API_HOST } from '../modules/sessionmanager';
+
 
 const sessionKeys = ["partner","client","year","remote","time","sheetCells","sheetName","id","creditorsT","sheetFile","sessionId","generated","ext","clientFunction","strTimeSymbol","fireBase"]
 
@@ -40,7 +45,7 @@ function getFileContents(fileName) {
       if (err) { console.log("0033 getFileContents FAILED "+JSON.stringify(err));reject(null);  }
 
 
-      //if(debugFlag) console.log("0030 getFileContents  "+JSON.stringify(data));
+      if(debugFlag) console.log("0030 getFileContents  "+JSON.stringify(data));
       resolve(data ? data.toString() : null)
     });
   })
@@ -69,12 +74,12 @@ function makeSession(strBody,partner,client,year,txnPattern) {
         try {
           // GH20231127 using jConfig, add local txnPattern data
           session.txnPattern = JSON.parse(txnPattern);
-          console.log("0050 plainFileIO.makeSession set txnPattern keys="+JSON.stringify(Object.keys(session)));
+          if(debugFlag) console.log("0050 plainFileIO.makeSession set txnPattern keys="+JSON.stringify(Object.keys(session)));
         } catch(err) {
           console.error("0053 plainFileIO.makeSession txnPattern="+txnPattern+" ERR "+err.toString());
         }
       }
-      else console.log("0058 plainFileIO.makeSession by reading these keys="+JSON.stringify(Object.keys(session)));
+      else if(debugFlag) console.log("0058 plainFileIO.makeSession by reading these keys="+JSON.stringify(Object.keys(session)));
 
       return session;
 }
@@ -122,7 +127,6 @@ export async function bucketDownload(bpStorage,partner,client,year,jData,startSe
 
                 //Read data from the JSON file
                 let strBody = await fs.promises.readFile(dataFilePath,  'utf8');
-                //  fs.readFileSync(fileName, 'utf8');
 
                 if(debugFlag) console.log("0044 plainFileIO.bucketDownload plain local file read "+dataFilePath+" DONE");
                 // GH20250714
@@ -142,7 +146,7 @@ export async function bucketDownload(bpStorage,partner,client,year,jData,startSe
                 return null;
             } catch(e) {
 
-              if(debugFlag) console.log("0033 plainFileIO.bucketDownload plain local file "+dataFilePath+" read FAILED");
+              console.error("0043 plainFileIO.bucketDownload plain local file "+dataFilePath+" read FAILED");
             }
         }
       }    
@@ -150,7 +154,7 @@ export async function bucketDownload(bpStorage,partner,client,year,jData,startSe
 }
 
 
-/*
+
 export async function emailDownload(bpStorage,partner,client,year,jData,startSessionCB,callRes) {
 
     if(debugFlag) console.log('0090 plainFileIO.emailDownload jData '+JSON.stringify(jData))
@@ -166,24 +170,24 @@ export async function emailDownload(bpStorage,partner,client,year,jData,startSes
       if(process.env.slash) slash = process.env.slash;
 
 
-            if(debugFlag>1) console.log('0092 plainFileIO.emailDownload')
 
-
-
-                //Read data from the JSON in email body
+            //Read data from the JSON in email body
 
             try {
 
 
-                let session = {};
+                let session = {'partner':partner,'client':client,'year':year};
 
-                let strBody = fetchLatestEmail();
+                if(debugFlag) console.log("0092 plainFileIO.emailDownload session= "+JSON.stringify(session));
 
-                if(debugFlag) console.log("0096 plainFileIO.emailDownload plain local file read "+strBody+" DONE");
+
+                let strBody = await handleEmails(session);
+
+                if(debugFlag) console.log("0094 plainFileIO.emailDownload received email= "+strBody+" DONE");
 
                 session = makeSession(strBody,partner,client,year,null)
 
-                if(debugFlagReport) console.dir("0096 plainFileIO.emailDownload session "+JSON.stringify(session));
+                if(debugFlagReport) console.dir("0098 plainFileIO.emailDownload session "+JSON.stringify(session));
 
                 // AVOID double HEADERS 
                 startSessionCB(session,callRes,jData); 
@@ -196,14 +200,54 @@ export async function emailDownload(bpStorage,partner,client,year,jData,startSes
 
             } catch(e) {
 
-              if(debugFlag) console.log("0093 plainFileIO.emailDownload plain reading mails FAILED "+e.toString());
+              console.error("0093 plainFileIO.emailDownload plain reading mails FAILED "+e.toString());
             }
         
       }    
       return null; // synch caller gets null value
 }
 
-*/
+export async function handleEmails(session) {
+
+        if(debugFlag) console.log("1300 handleEmails");
+        
+        const requestOptions = {
+                method: 'POST',
+                headers: {  'Accept': 'application/json'
+                            ,'Content-Type': 'application/json'
+                            ,'withCredentials':'true' // GH20230226
+                            ,'Access-Control-Allow-Origin': '*' // GH20230226
+                            ,'Access-Control-Allow-Headers':'Origin, X-Requested-With, Content-Type, Accept,withCredentials' // GH20230226
+                            ,'mode':'cors'
+                        },
+                body: JSON.stringify(session)
+        };
+        if(debugFlag) console.log("1302 handleEmails EMAIL REQUEST "+JSON.stringify(requestOptions));
+
+
+        let strParam=`partner=${session.partner}&client=${session.client}&year=${session.year}`
+        if(debugFlag) console.log("1304 handleEmails EMAIL PARAMS "+strParam);
+        
+
+
+        // server-side fetch needs an absolute URL
+        let LOCALHOST = "127.0.0.1:3000"
+
+      // GOES INTO ENDLESS LOOP
+
+        fetch(`http://${LOCALHOST}${REACT_APP_API_HOST}/EMAIL?${strParam}`, requestOptions)
+            .then(data => data.json())
+            .then(body => { console.log("1308 handleEmails EMAIL RESULT "+JSON.stringify(body));
+            
+
+                location.reload(true);
+            }) .catch((e) => {
+                //console.log("1309 EMAIL handleEmails ERROR ");
+                //setStatus('error')
+                if(debugFlag) console.log("1309 EMAIL handleEmails ERROR "+e.toString());
+            });
+  }
+
 
 
 
@@ -216,7 +260,7 @@ export async function bucketUpload(bpStorage,partner,client,year,jData,startSess
 
   let downloadUrl = "no bpStorage";
 
-  console.log("0070 plainFileIO.bucketUpload plain local file write ENTER");
+  if(debugFlag) console.log("0070 plainFileIO.bucketUpload plain local file write ENTER");
 
 
     // sanitize input
@@ -260,7 +304,7 @@ export async function bucketUpload(bpStorage,partner,client,year,jData,startSess
 
             } catch(e) {
 
-              if(debugFlag) console.log("0073 plainFileIO.bucketUpload plain local file "+dataFilePath+" write FAILED");
+              console.error("0073 plainFileIO.bucketUpload plain local file "+dataFilePath+" write FAILED");
             }      
       }
     }
@@ -285,19 +329,19 @@ export function loadFBConfig(dir,config) {
         //    sec:
         
         
-            console.log("0054 loadFBConfig from "+fileName);
+            if(debugFlag) console.log("0054 loadFBConfig from "+fileName);
             try {
               let configStr = fs.readFileSync(fileName, 'utf8');
               if(configStr) {
                 try {
                   fbConfig = JSON.parse(configStr);
                 } catch(err) { console.dir("0055 FAILED PARSING CONFIG "+fileName); }
-              } else console.log("0057 READ SEC FILE  - EMPTY");
-          } catch(err) { console.dir("0055 FAILED READING CONFIG "+fileName); }
-           if(!fbConfig) console.log("0059 loadFBConfig CWD="+process.cwd()+" ROOT="+dir+" NO/INVALID CONFIG FILE "+fileName);
+              } else console.error("0057 READ SEC FILE  - EMPTY");
+          } catch(err) { console.error("0055 FAILED READING CONFIG "+fileName); }
+           if(!fbConfig) console.error("0059 loadFBConfig CWD="+process.cwd()+" ROOT="+dir+" NO/INVALID CONFIG FILE "+fileName);
        
     } else {
-      console.log("0051 loadFBConfig NO CONFIG ");
+      console.error("0051 loadFBConfig NO CONFIG ");
       fbConfig={
         'projectId':process.env.projectId,
         'authDomain':process.env.authDomain,
@@ -308,7 +352,7 @@ export function loadFBConfig(dir,config) {
         'usermail':process.env.usermail,
         'userpassword':process.env.userpassword
       }
-      console.log("0052 READ SET fbConfig from env(.local)");              
+      if(debugFlag) console.log("0052 READ SET fbConfig from env(.local)");              
     }
     return fbConfig;
 } 
@@ -317,23 +361,23 @@ export function loadFBConfig(dir,config) {
 
 export function fbDownload(jConfig,partner,client,year,callBack,res) {
     if(jConfig) {
-        console.log("0016 plainFileIO.fbDownload with jConfig="+JSON.stringify(jConfig))
+        if(debugFlag) console.log("0016 plainFileIO.fbDownload with jConfig="+JSON.stringify(jConfig))
         // FILEBASE
         const fbConfig = loadFBConfig(jConfig.root,jConfig.bucket);
         if(fbConfig) {        
-            console.log("0016 plainFileIO.fbDownload FILEBASE CONFIG fbConfig="+JSON.stringify(fbConfig))
-            //accessFirebase(emailDownload,fbConfig,partner,client,year,jConfig,callBack,res);
+            if(debugFlag) console.log("0016 plainFileIO.fbDownload FILEBASE CONFIG fbConfig="+JSON.stringify(fbConfig))
+            accessFirebase(emailDownload,fbConfig,partner,client,year,jConfig,((a)=>(console.log("fbDownload EMAIL"))),res); // TEST ONLY
             accessFirebase(bucketDownload,fbConfig,partner,client,year,jConfig,callBack,res);
             return "fbDownload";
         } else {
-            console.log("0033 plainFileIO.fbDownload NO FILEBASE CONFIG but jConfig="+JSON.stringify(jConfig))
+            console.error("0033 plainFileIO.fbDownload NO FILEBASE CONFIG but jConfig="+JSON.stringify(jConfig))
             return null;
         }
     } else {
       let fbConfig={
 
       }
-      console.log("0031 server.fbDownload NO jConfig FROM SERVER")
+      if(debugFlag) console.log("0031 server.fbDownload NO jConfig FROM SERVER")
     }
     
     return null;
