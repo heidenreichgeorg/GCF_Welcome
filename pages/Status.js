@@ -34,7 +34,6 @@ import { bigAssetValueChange,bigEUMoney,bigUSMoney,sCents20EU,sCents2EU }  from 
 import { CSEP, CDOT, D_Balance, D_Carry, D_CarryOver, D_Page, D_Partner, D_FixAss, D_History, D_Report, D_Schema, J_ACCT, SCREENLINES, X_ASSET_CAPTAX, X_ASSET_UNPCAP, X_ASSETS, X_JOINTLOSS } from '../modules/terms.js'
 import { book,prepareTXN,makeHistory, symbolic, L_COLUMN, T_COLUMN }  from '../modules/writeModule';
 import { makeBalance, makeHGBReport,makeStatusData }  from '../modules/App';
-// import { fetchLatestEmails } from '../modules/txnMailer.js';
 
 
 // the ORIGINAL FORMAT from journal sheet is 
@@ -339,7 +338,9 @@ export default function Status() {
 
     /**************************************************************************************** */
 
-    function handleEmails() {
+    
+
+function handleEmails() {
 
         console.log("1200 handleEmails");
         
@@ -357,7 +358,7 @@ export default function Status() {
         console.log("1202 handleEmails EMAIL REQUEST "+JSON.stringify(requestOptions));
 
 
-        let strParam=`partner=${partner}&client=${session.client}&year=${session.year}`
+        let strParam=`partner=${session.partner}&client=${session.client}&year=${session.year}`
         console.log("1204 handleEmails EMAIL PARAMS "+strParam);
         
 
@@ -372,7 +373,7 @@ export default function Status() {
                 //setStatus('error')
                 console.log("1209 EMAIL handleEmails ERROR "+e.toString());
             });
-    }
+  }
 
 
     
@@ -612,11 +613,11 @@ export default function Status() {
 
     
     function doBook(strKey) {
-        console.log("Book "+strKey);
+        console.log("doBook() "+strKey);
         if(matrix[strKey]) {
             let txn = matrix[strKey];
 
-            console.log("Book FORM "+JSON.stringify());
+            console.log("doBook() FORM "+JSON.stringify());
 
             let jTXN = buildTransaction(txn);
 

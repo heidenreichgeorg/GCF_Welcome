@@ -82,6 +82,6 @@ function receiveEmails(session:any, res:NextApiResponse<any>,jData:any) {
 
     console.log("0088 EMAIL "+JSON.stringify(jData));
 
-
+    res.json(jData); // send the mail back to the caller
 
 }
