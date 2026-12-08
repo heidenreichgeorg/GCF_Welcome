@@ -366,7 +366,7 @@ export function fbDownload(jConfig,partner,client,year,callBack,res) {
         const fbConfig = loadFBConfig(jConfig.root,jConfig.bucket);
         if(fbConfig) {        
             if(debugFlag) console.log("0016 plainFileIO.fbDownload FILEBASE CONFIG fbConfig="+JSON.stringify(fbConfig))
-            accessFirebase(emailDownload,fbConfig,partner,client,year,jConfig,((a)=>(console.log("fbDownload EMAIL"))),res); // TEST ONLY
+            // GH20261207 accessFirebase(emailDownload,fbConfig,partner,client,year,jConfig,((a)=>(console.log("fbDownload EMAIL"))),res); // TEST ONLY
             accessFirebase(bucketDownload,fbConfig,partner,client,year,jConfig,callBack,res);
             return "fbDownload";
         } else {
