@@ -429,18 +429,19 @@ export function makeHGBReport(jAccounts,page,jReport,jPartners) {
         // Bruttoergebnis
 
         var aufwandFuerAbnutzung = 0n; // Abschreibungen Sachanlagen
-        var chgb8 = 0n; // sonstige betr. Aufwand
+        var iSonstK = 0n; // sonstige Kosten
         // Ergebnis
 
-        var chgb9 = 0n; // Ertrag aus Beteiligungen
-        var chgbA = 0n; // Wertpapierertrag
-        var chgbB = 0n; // Zinseinnahmen
-        var chgbC = 0n; // Zinsaufwand
-        var chgbD = 0n; // Finanzergebnis
+        var iPartY = 0n; // Ertrag aus Beteiligungen
+        var iFinS = 0n; // Wertpapierertrag
+        var iIntrst = 0n; // Zinseinnahmen
+        var iInExp = 0n; // Zinsaufwand
+        var iFinRes = 0n; // Finanzergebnis
         var chgbE = 0n; // gezahlte Steuern v Einkommen und Ertrag
-        var chgbF1 = 0n; // Steuerforderung d Gesellschafter KEST
-        var chgbF2 = 0n; // Steuerforderung d Gesellschafter KESO
+        var iKEST = 0n; // Steuerforderung d Gesellschafter KEST
+        var iKESO = 0n; // Steuerforderung d Gesellschafter KESO
         var chgbF3 = 0n; // Steuerforderung d Gesellschafter gesamt
+        var iAdvPaym  = 0n; // Verbindlichkeit aus LuL
         // Jahresueberschuss
 
         var cAvgFix = 0n; // betriebsnotwendiges Vermoegen
@@ -466,13 +467,13 @@ export function makeHGBReport(jAccounts,page,jReport,jPartners) {
                 if(full_xbrl.startsWith('de-gaap-ci_bs.ass.fixAss'))  { cAvgFix = cAvgFix +(BigInt(init)+BigInt(yearEnd))/2n; console.log("BNV  "+name+"="+cAvgFix); }  
                 if(full_xbrl.startsWith('de-gaap-ci_bs.ass.currAss')) { cAvgCur+=(BigInt(init)+BigInt(yearEnd))/2n; console.log("DUV  "+name+"="+cAvgCur); }
                 if(full_xbrl.startsWith('de-gaap-ci_bs.ass.currAss.receiv')) { cReceiv-=BigInt(yearEnd);                     console.log("FOR  "+name+"="+cReceiv); }
-                if(full_xbrl.startsWith('de-gaap-ci_bs.ass.currAss.receiv.other.otherTaxRec.CapTax.KEST')) { chgbF1+=BigInt(yearEnd); console.log("TAX KEST "+name+"("+yearEnd+")="+chgbF1);  } // 20220521 keep tax claims separately
-                if(full_xbrl.startsWith('de-gaap-ci_bs.ass.currAss.receiv.other.otherTaxRec.CapTax.KESO')) { chgbF2+=BigInt(yearEnd); console.log("TAX KESO "+name+"("+yearEnd+")="+chgbF2);  } // 20220521 keep tax claims separately
+                if(full_xbrl.startsWith('de-gaap-ci_bs.ass.currAss.receiv.other.otherTaxRec.CapTax.KEST')) { iKEST+=BigInt(yearEnd); console.log("TAX KEST "+name+"("+yearEnd+")="+iKEST);  } // 20220521 keep tax claims separately
+                if(full_xbrl.startsWith('de-gaap-ci_bs.ass.currAss.receiv.other.otherTaxRec.CapTax.KESO')) { iKESO+=BigInt(yearEnd); console.log("TAX KESO "+name+"("+yearEnd+")="+iKESO);  } // 20220521 keep tax claims separately
                 if(full_xbrl.startsWith('de-gaap-ci_bs.ass.currAss.receiv.other.otherTaxRec.CapTax')) { chgbF3+=BigInt(yearEnd); console.log("TAX "+name+"("+yearEnd+")="+chgbF3);  } // 20220521 keep tax claims separately
 
                 // MIET / rent was 'de-gaap-ci_is.netIncome.regular.operatingTC.yearEndTradingProfit'
                 if(full_xbrl.startsWith('de-gaap-ci_bs.eqLiab.liab.advPaym')) { 
-                    chgbF3+=BigInt(yearEnd); 
+                    iAdvPaym+=BigInt(yearEnd); 
                     iAuxCredit+=BigInt(credit); 
                     iAuxDebit+=BigInt(debit); 
                     console.log("AUX  "+name+"("+credit+")="+iAuxCredit+"("+debit+")="+iAuxDebit);  
@@ -484,21 +485,25 @@ export function makeHGBReport(jAccounts,page,jReport,jPartners) {
                 }
 
                 if(full_xbrl.startsWith('de-gaap-ci_is.netIncome.regular.operatingTC.deprAmort.fixAss.tan')) { aufwandFuerAbnutzung+=BigInt(yearEnd); }
-                if(full_xbrl.startsWith('de-gaap-ci_is.netIncome.regular.operatingTC.otherCost.otherOrdinary')) { chgb8+=BigInt(yearEnd); }
+                if(full_xbrl.startsWith('de-gaap-ci_is.netIncome.regular.operatingTC.otherCost.otherOrdinary')) { iSonstK+=BigInt(yearEnd); }
                 
                 // EZIN = de-gaap-ci_is.netIncome.regular.fin.netInterest.income
-                if(full_xbrl.startsWith('de-gaap-ci_is.netIncome.regular.fin.netParticipation')) { chgb9+=BigInt(yearEnd); }
-                if(full_xbrl.startsWith('de-gaap-ci_is.netIncome.regular.fin.sale')) { chgbA+=BigInt(yearEnd);chgbD+=BigInt(yearEnd);  }
-                if(full_xbrl.startsWith('de-gaap-ci_bs.ass.currAss.receiv.unpaidC')) { chgbA-=BigInt(yearEnd); }
-                if(full_xbrl.startsWith('de-gaap-ci_is.netIncome.regular.fin.netInterest')) { chgbB+=BigInt(yearEnd);  console.log("EZIN = "+yearEnd+ " from "+JSON.stringify(account)); }
-                if(full_xbrl.startsWith('de-gaap-ci_is.netIncome.regular.fin.expenses')) { chgbC+=BigInt(yearEnd); }
+                if(full_xbrl.startsWith('de-gaap-ci_is.netIncome.regular.fin.netParticipation')) { iPartY+=BigInt(yearEnd); }
+                if(full_xbrl.startsWith('de-gaap-ci_is.netIncome.regular.fin.sale')) { iFinS+=BigInt(yearEnd);iFinRes+=BigInt(yearEnd);  }
+                if(full_xbrl.startsWith('de-gaap-ci_bs.ass.currAss.receiv.unpaidC')) { iFinS-=BigInt(yearEnd); }
+                if(full_xbrl.startsWith('de-gaap-ci_is.netIncome.regular.fin.netInterest')) { iIntrst+=BigInt(yearEnd);  console.log("EZIN = "+yearEnd+ " from "+JSON.stringify(account)); }
+                if(full_xbrl.startsWith('de-gaap-ci_is.netIncome.regular.fin.expenses')) { iInExp+=BigInt(yearEnd); }
                 if(full_xbrl.startsWith('de-gaap-ci_is.is.netIncome.tax')) { chgbE-=BigInt(yearEnd); }
 
-               // console.log("READ xbrl="+full_xbrl+" "+erhaltungsAufwand+" "+aufwandFuerAbnutzung+" "+chgb8+" "+chgbA+" "+chgbB+" "+chgbC+" "+chgbD+" "+chgbE+" "+chgbF3);
+               // console.log("READ xbrl="+full_xbrl+" "+erhaltungsAufwand+" "+aufwandFuerAbnutzung+" "+iSonstK+" "+iFinS+" "+iIntrst+" "+iInExp+" "+iFinRes+" "+chgbE+" "+chgbF3);
                
             }
 
         }
+
+    // Korrektur für Nebenkosten
+    iRentGross += iAdvPaym;
+
 
         let grossYield = erhaltungsAufwand+iRentGross;
     //                    cursor=printFormat(cursor,[' ',page.Revenue,sCents2EU(iRentGross)]);
@@ -506,9 +511,9 @@ export function makeHGBReport(jAccounts,page,jReport,jPartners) {
     //                    cursor=printFormat(cursor,['Gross Yield',' ',page.yearEndYield,sCents2EU(grossYield)]);
 
 
-        let regularOTC = grossYield+aufwandFuerAbnutzung+chgb8;
+        let regularOTC = grossYield+aufwandFuerAbnutzung+iAdvPaym   // GH20261208 statt iSonstK
     //                    cursor=printFormat(cursor,[' ',page.Depreciation,sCents2EU(aufwandFuerAbnutzung)]);
-    //                    cursor=printFormat(cursor,[' ',page.OtherRegular,sCents2EU(chgb8)]);
+    //                    cursor=printFormat(cursor,[' ',page.OtherRegular,sCents2EU(iSonstK)]);
     //                    cursor=printFormat(cursor,['EBITDA',' ',page.RegularOTC,sCents2EU(regularOTC)]);
 
 
@@ -573,50 +578,52 @@ export function makeHGBReport(jAccounts,page,jReport,jPartners) {
         fillRight(balance,iAuxCredit,page.Revenue,1,1);
         fillRight(balance,iAuxDebit,page.Revenue,1,2);
         fillRight(balance,iRentGross,page.Revenue,1,3);
-        fillRight(balance,aufwandFuerAbnutzung,page.Depreciation,2,1); 
-        fillRight(balance,erhaltungsAufwand,page.OpCost,3,1);
-        fillRight(balance,erhaltungsAufwand+aufwandFuerAbnutzung,"Werbungskosten",4,2);
-        fillRight(balance,grossYield,page.GrossYield,5,3);
-        fillRight(balance,chgb8,page.OtherOTC,6,1);
-        fillRight(balance,aufwandFuerAbnutzung+chgb8,page.OtherRegular,7,2);
-        fillRight(balance,regularOTC,page.RegularOTC,8,3);
-        fillRight(balance,chgb9,page.PartYield,9,1);
-        fillRight(balance,chgbA,page.FinSale,10,1);
-        fillRight(balance,chgb9+chgbD,'('+page.RegularEQUITY+')',11,2);
-        fillRight(balance,chgbB,page.NetInterest,12,1);
-        fillRight(balance,chgbC,page.InterestCost,13,1);
-        let fin = chgb9+chgbA+chgbB+chgbC;
-        fillRight(balance,fin,page.FinYield,14,2);        
-        let gain = regularOTC+fin;
+        fillRight(balance,erhaltungsAufwand,page.OpCost,2,1);
+        fillRight(balance,grossYield,page.GrossYield,3,2);
+        fillRight(balance,aufwandFuerAbnutzung,page.Depreciation,4,1); 
+        fillRight(balance,erhaltungsAufwand+aufwandFuerAbnutzung,"Werbungskosten",5,3);
+        fillRight(balance,regularOTC,page.RegularOTC,6,3);
+        fillRight(balance,iSonstK,page.OtherOTC,7,1);
+        fillRight(balance,erhaltungsAufwand+aufwandFuerAbnutzung+iSonstK,page.OtherRegular,8,2);
+        fillRight(balance,iSonstK+regularOTC,page.RegularNet,9,3);
+        fillRight(balance,iPartY,page.PartYield,10,1);
+        fillRight(balance,iFinS,page.FinSale,11,1);
+        fillRight(balance,iPartY+iFinRes,'('+page.RegularEQUITY+')',12,2);
+        fillRight(balance,iIntrst,page.NetInterest,13,1);
+        fillRight(balance,iInExp,page.InterestCost,14,1);
+        let fin = iPartY+iFinS+iIntrst+iInExp;
+        fillRight(balance,fin,page.FinYield,15,2);        
+        let gain = regularOTC+fin   +iSonstK;
         // Jahresueberschuss
-        fillRight(balance,gain,page.closing,15,3);
+        fillRight(balance,gain,page.closing,16,3);
         // paid Taxes: for VermVerw  Kommanditgesellschaft: Cap Gain Tax only
-        fillRight(balance,-chgbF1,"chgbF1",16,1); // -- this part needed for Elster
-        fillRight(balance,-chgbF2,"chgbF2",16,2); // -- this part needed for Elster
-        fillRight(balance,-chgbF3,page.CapTax,16,3); // -- this part needed for Elster
-
+        fillRight(balance,-iKEST,"iKEST",17,1); // -- this part needed for Elster
+        fillRight(balance,-iKESO,"iKESO",17,2); // -- this part needed for Elster
+        fillRight(balance,-chgbF3,page.CapTax,17,3); // -- this part needed for Elster
+        
         
 
-        let netGain = gain-chgbF3;
-        fillRight(balance,netGain,page.NetIncome,17,3);
+        let netGain = gain-chgbF3-iAdvPaym;
+        fillRight(balance,iAdvPaym,page.TradePayable,18,2);
+        fillRight(balance,netGain,page.NetIncome,18,3);
 
-        fillRight(balance,cAvgFix,page.OpAssets,18,1);
-        fillRight(balance,cAvgCur,page.AvgCurrent,19,1);
-        fillRight(balance,cReceiv,page.rec,20,1);
+        fillRight(balance,cAvgFix,page.OpAssets,19,1);
+        fillRight(balance,cAvgCur,page.AvgCurrent,20,1);
+        fillRight(balance,cReceiv,page.rec,21,1);
 
 
 
 
         let opCap = cAvgFix+cAvgCur+cReceiv;
-        fillRight(balance,opCap,page.OpCapital,21,3);
+        fillRight(balance,opCap,page.OpCapital,22,3);
         let performanceBP = 1n;
         if(opCap>0n) performanceBP = (10000n*netGain) / opCap;
-        iRite=fillRight(balance,performanceBP,page.CapMargin,22,3);
+        iRite=fillRight(balance,performanceBP,page.CapMargin,23,3);
 
 
 
         // GH 20260330 Partner Capital
-        let base=SCREENLINES;
+        let base=SCREENLINES+1;
         base=fillPartner(balance,bigEUMoney(page.Credit),bigEUMoney(page.Debit),bigEUMoney(page.Init),page.AccountHistoryEqLiab,base);
         for (let id in jPartners) {
             var p=jPartners[id];
