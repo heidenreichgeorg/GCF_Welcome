@@ -502,7 +502,7 @@ export function makeHGBReport(jAccounts,page,jReport,jPartners) {
         }
 
     // Korrektur für Nebenkosten
-    iRentGross += iAdvPaym;
+    //iRentGross += iAdvPaym;
 
 
         let grossYield = erhaltungsAufwand+iRentGross;
@@ -618,7 +618,7 @@ export function makeHGBReport(jAccounts,page,jReport,jPartners) {
         fillRight(balance,opCap,page.OpCapital,22,3);
         let performanceBP = 1n;
         if(opCap>0n) performanceBP = (10000n*netGain) / opCap;
-        iRite=fillRight(balance,performanceBP,page.CapMargin,23,3);
+        iRite=fillRight(balance,performanceBP,page.CapMargin,22,2);
 
 
 
@@ -647,7 +647,7 @@ export function makeHGBReport(jAccounts,page,jReport,jPartners) {
         }
     }
 
-    while(iRite<=SCREENLINES-1 && iLeft<=SCREENLINES-1) {
+    while(iRite<=SCREENLINES && iLeft<=SCREENLINES) {
         balance.push({  });
         iLeft++;
         iRite++;
