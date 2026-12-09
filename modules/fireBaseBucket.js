@@ -67,7 +67,7 @@ const sessionKeys = ["partner","client","year","remote","time","sheetCells","she
 
 let bpApp = null;
 
-export function accessFirebase(accessMethod,firebaseConfig,partner,client,year,jData,startSessionCB,res) {
+export function compute1(accessMethod,firebaseConfig,partner,client,year,jData,startSessionCB,res) {
 
   let url = "sync";
 
@@ -458,7 +458,7 @@ export function fbDownload(jConfig,partner,client,year,callBack,res) {
         // FIREBASE
         const fbConfig = loadFBConfig(jConfig.root,jConfig.bucket);
         if(fbConfig) {        
-            accessFirebase(bucketDownload,fbConfig,partner,client,year,jConfig,callBack,res);
+            compute1(bucketDownload,fbConfig,partner,client,year,jConfig,callBack,res);
             return "fbDownload";
         } else {
             console.log("0033 server.fbDownload NO FIREBASE CONFIG jConfig="+JSON.stringify(jConfig))

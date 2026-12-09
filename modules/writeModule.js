@@ -2,7 +2,7 @@
 
 import * as fs from 'fs';
 
-import { accessFirebase,bucketUpload,loadFBConfig } from './plainFileIO' 
+import { compute1,bucketUpload,loadFBConfig } from './plainFileIO' 
 import {  J_ACCT, COLMIN, DOUBLE } from './terms.js'
 import { REACT_APP_API_HOST } from "./sessionmanager"
 import { bigEUMoney, cents2US, sCents2EU, sCents20EU } from './money'
@@ -261,7 +261,7 @@ export async function save2Bucket(jConfig,session,partner,client,year) {
             // session.fireBase = fbConfig.storageBucket;
 
             // async, setSession and compile
-            accessFirebase(bucketUpload,fbConfig,partner,client,year,session,startSessionDisplay,null);
+            compute1(bucketUpload,fbConfig,partner,client,year,session,startSessionDisplay,null);
                 
             if(debugFlag) {
                 console.log("0036 save2Bucket session.sheetcells keys="+JSON.stringify(Object.keys(session.sheetCells).map((i)=>(session.sheetCells[i][0]))));
