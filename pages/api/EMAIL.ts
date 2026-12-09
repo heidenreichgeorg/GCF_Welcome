@@ -25,21 +25,22 @@ export default function handler(
   req: NextApiRequest,
   res: NextApiResponse<any>
 ) {
-  console.log("DOWNLOAD.handler "+JSON.stringify(req.query));
+  console.log("1600 EMAIL.handler "+JSON.stringify(req.query));
   sessionTime=timeSymbol();
   nextSessionId= strSymbol(sessionTime+client+year+sessionTime);
 
   let jConfig =  init(process.argv) as any; 
 
   if(req && req.query && req.socket) {       
-  
-    partner = req.query.partner;
-    client =  req.query.client;
-    year = req.query.year;
-    const query:JSON = <JSON><unknown> { 'ext':'JSON', 'partner':partner, 'client':client, year:year  }
-    console.log("    EMAIL.handler "+JSON.stringify(query));
+    
+      partner = req.query.partner;
+      client =  req.query.client;
+      year = req.query.year;
+      const query:JSON = <JSON><unknown> { 'ext':'JSON', 'partner':partner, 'client':client, 'year':year  }
+      console.log("    1610 EMAIL.handler "+JSON.stringify(query));
 
-      signIn(jConfig,query,req.socket.remoteAddress,res,receiveEmails); 
+      
+      receiveEmails(query,res,jConfig);
   }
   else res.json({ id: '0123', code : "NO VALID QUERY"})
 }
@@ -76,12 +77,12 @@ export default function handler(
 }
 */
 
-function receiveEmails(session:any, res:NextApiResponse<any>,jData:any) {
+async function receiveEmails(session:any, res:NextApiResponse<any>,jData:any) {
 
-    let strSession = fetchLatestEmail();
+    let strSession = await fetchLatestEmail();
 
-    console.log("0088 EMAIL "+JSON.stringify(jData));
+    console.log("0088 EMAIL received #"+strSession.length);
 
-    res.json(jData); // send the mail back to the caller
+    res.send(strSession); // send the mail back to the caller
 
 }

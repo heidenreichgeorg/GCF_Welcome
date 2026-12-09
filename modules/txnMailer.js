@@ -100,7 +100,7 @@ export async function fetchLatestEmail() {
         // Close the connection cleanly
         console.log('1060 IMAP CONNECTION CLOSING');
         await client.logout();
-        console.log('1070 IMAP CONNECTION CLOSED');
+        console.log('1070 IMAP CONNECTION CLOSED with response #'+strResponse.length);
     }
 
     return strResponse;

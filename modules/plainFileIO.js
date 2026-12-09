@@ -7,7 +7,7 @@ import * as fs from 'fs';
 const debugFlag=true;
 
 // SETTING THIS WILL VIOLATE PRIVACY AT ADMIN CONSOLE
-const debugFlagReport=null;
+const debugFlagReport=true;
 
 const MAIN = "main.json";
 
@@ -26,7 +26,7 @@ import { REACT_APP_API_HOST } from '../modules/sessionmanager';
 const sessionKeys = ["partner","client","year","remote","time","sheetCells","sheetName","id","creditorsT","sheetFile","sessionId","generated","ext","clientFunction","strTimeSymbol","fireBase"]
 
 
-export function accessFirebase(accessMethod,filebaseConfig,partner,client,year,jData,startSessionCB,res) { 
+export function compute1(accessMethod,filebaseConfig,partner,client,year,jData,startSessionCB,res) { 
     let url = accessMethod(bpStorage,partner,client,year,jData,startSessionCB,res);
     if(jData) {
       jData.firebase = url;    
@@ -183,11 +183,11 @@ export async function emailDownload(bpStorage,partner,client,year,jData,startSes
 
                 let strBody = await handleEmails(session);
 
-                if(debugFlag) console.log("0094 plainFileIO.emailDownload received email= "+strBody+" DONE");
+                if(debugFlag) console.log("0094 plainFileIO.emailDownload received email= #"+strBody.length+" DONE");
 
                 session = makeSession(strBody,partner,client,year,null)
 
-                if(debugFlagReport) console.dir("0098 plainFileIO.emailDownload session "+JSON.stringify(session));
+                if(debugFlagReport) console.dir("0096 plainFileIO.emailDownload session #"+JSON.stringify(session).length);
 
                 // AVOID double HEADERS 
                 startSessionCB(session,callRes,jData); 
@@ -211,6 +211,8 @@ export async function handleEmails(session) {
 
         if(debugFlag) console.log("1300 handleEmails");
         
+        let jResponse = {};
+
         const requestOptions = {
                 method: 'POST',
                 headers: {  'Accept': 'application/json'
@@ -235,17 +237,22 @@ export async function handleEmails(session) {
 
       // GOES INTO ENDLESS LOOP
 
-        fetch(`http://${LOCALHOST}${REACT_APP_API_HOST}/EMAIL?${strParam}`, requestOptions)
-            .then(data => data.json())
-            .then(body => { console.log("1308 handleEmails EMAIL RESULT "+JSON.stringify(body));
-            
+        jResponse = await fetch(`http://${LOCALHOST}${REACT_APP_API_HOST}/EMAIL?${strParam}`, requestOptions)
+            .then(res => res.json())
+            .then(jData => { 
 
-                location.reload(true);
+              console.log("1308 handleEmails fetch EMAIL RESULT #"+JSON.stringify(jData).length);
+              
+              return jData; 
+
             }) .catch((e) => {
                 //console.log("1309 EMAIL handleEmails ERROR ");
                 //setStatus('error')
                 if(debugFlag) console.log("1309 EMAIL handleEmails ERROR "+e.toString());
             });
+
+      console.log("1310 handleEmails() RESULT #"+JSON.stringify(jResponse).length);
+      return JSON.stringify(jResponse);
   }
 
 
@@ -366,8 +373,13 @@ export function fbDownload(jConfig,partner,client,year,callBack,res) {
         const fbConfig = loadFBConfig(jConfig.root,jConfig.bucket);
         if(fbConfig) {        
             if(debugFlag) console.log("0016 plainFileIO.fbDownload FILEBASE CONFIG fbConfig="+JSON.stringify(fbConfig))
-            // GH20261207 accessFirebase(emailDownload,fbConfig,partner,client,year,jConfig,((a)=>(console.log("fbDownload EMAIL"))),res); // TEST ONLY
-            accessFirebase(bucketDownload,fbConfig,partner,client,year,jConfig,callBack,res);
+
+            // GH20261207 EMAIL-based READ
+            // compute1(emailDownload,fbConfig,partner,client,year,jConfig,callBack,res); 
+
+
+            // FILE-based READ
+            compute1(bucketDownload,fbConfig,partner,client,year,jConfig,callBack,res);
             return "fbDownload";
         } else {
             console.error("0033 plainFileIO.fbDownload NO FILEBASE CONFIG but jConfig="+JSON.stringify(jConfig))
