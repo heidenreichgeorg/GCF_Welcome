@@ -7,10 +7,12 @@
 
 
 
-const debugFlag=1;
-const debugFlagReport=1;
+const debugFlag=false;
+const debugFlagReport=false;
 
 import type { NextApiRequest, NextApiResponse } from 'next'
+import { createTransport  } from "nodemailer"
+
 import  { formatTXN  } from '../../modules/compile'
 import { strSymbol,timeSymbol } from '../../modules/login'
 import  { init,localhost,setSession,signIn } from '../../modules/serverSession'
@@ -53,7 +55,11 @@ export default function handler(
 
         signIn(jConfig,query,req.socket.remoteAddress,res,bookTransaction); 
 
-        
+
+        // Gh20261211
+              fbSendMail();
+
+
       }
       else {
         console.log("0065 BOOK.handler  NO VALID req.body");
@@ -172,4 +178,35 @@ function bookSheet(session:any,tBuffer:string[]|null,sessionTime:String,nextSess
 
   return session;
 }
+
+const nodemailer = require('nodemailer');
+
+function fbSendMail() {
+  
+    
+
+    var transporter = createTransport({
+      host: "smtp://strato.de",
+      port: 465,
+      secure: false, // upgrades via STARTTLS
+      auth: {
+        user: 'txnmailer',
+        pass: process.env.txnMailer,
+      },
+    });
+
+    
+    var mailOptions = {
+      from: '"Klaus" <klaus@test.de>',
+      to: 'peter@bexar.de',
+      subject: 'Mr. Watson -- come here',
+      text: 'I need to see you'
+    };
+    
+    transporter.sendMail(mailOptions, function(err, info){
+      if (err) throw err;
+        console.log('Message sent: ' + info.response);
+    });
+}
+
 

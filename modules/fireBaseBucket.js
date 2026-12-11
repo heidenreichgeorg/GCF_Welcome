@@ -22,7 +22,7 @@ UPLOAD JSON (Admin only)
 
 */
 
-const debugFlagFiles=7;
+const debugFlagFiles=false;
 
 // SETTING THIS WILL VIOLATE PRIVACY AT ADMIN CONSOLE
 const debugFlagReport=null;

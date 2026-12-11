@@ -22,7 +22,7 @@ const debugFlagTax=false;
 
 
 const debugFlag=false;
-const debugFlagAssets=true;
+const debugFlagAssets=false;
 const debugFlagRegular=null;
 
 const debugFlagPreBook=false;
@@ -568,9 +568,8 @@ export function compile(sessionData) {
                                                 }
 
 
-                                        if(debugFlag) 
-                                            console.log("\n 0308 BOOK ("+iMonth+")"+row.join(CSEP));
-                                        console.log("\n");
+                                        if(debugFlag) console.log("\n 0308 BOOK ("+iMonth+")"+row.join(CSEP));
+                                        
 
                                         // NORMAL TRANSACTION PROCESSING: DISTRIBUTE TO EACH ACCOUNT
                                         aLine.forEach(strAmount => {
@@ -1286,8 +1285,7 @@ function sendBalance(balance) {
         } catch(eDist) { console.log("0291 "+eDist.toString())}
 
         var p_cyLoss = distribute(big_cyloss,partners,'cyLoss');
-        //if(debugFlagReport) 
-            console.log("0296 compile.js sendBalance CYLOSS  G"+p_cyLoss[0]+" E"+p_cyLoss[1]+" A"+p_cyLoss[2]+" K"+p_cyLoss[3]+" T"+p_cyLoss[4]+" L"+p_cyLoss[5]); 
+        if(debugFlagReport) console.log("0296 compile.js sendBalance CYLOSS  G"+p_cyLoss[0]+" E"+p_cyLoss[1]+" A"+p_cyLoss[2]+" K"+p_cyLoss[3]+" T"+p_cyLoss[4]+" L"+p_cyLoss[5]); 
         
     } catch(eLoss) { console.log("0293 "+eLoss.toString())}
 

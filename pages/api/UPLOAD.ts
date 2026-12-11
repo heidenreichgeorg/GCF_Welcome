@@ -7,7 +7,7 @@ import { init,localhost } from '../../modules/serverSession'
 import { startSessionDisplay,save2Bucket } from '../../modules/writeModule'
 import { compile } from '../../modules/compile'
 
-const debugFlagUpload = true;
+const debugFlagUpload = false;
 
 var nets;
 

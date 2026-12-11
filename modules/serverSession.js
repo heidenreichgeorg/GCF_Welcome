@@ -65,11 +65,12 @@ export function signIn(jConfig,query,remote,res,startSessionCB) {
 
 export function startSessionJSON(session,res) {
 
-    if(debugFlag) console.log("0040 startSessionJSON="+JSON.stringify(Object.keys(session))); 
+    //if(debugFlag) 
+        console.log("0024 startSessionJSON="+JSON.stringify(Object.keys(session))); 
 
     let newSession = createSession(session,res);
 
-    console.log("0042 startSessionJSON("+newSession.client+","+newSession.year+") SUCCESS sessionId="+newSession.id); 
+    if(debugFlag) console.log("0026 startSessionJSON("+newSession.client+","+newSession.year+") SUCCESS sessionId="+newSession.id); 
 
     // 20221207
     if(res) {
@@ -77,7 +78,7 @@ export function startSessionJSON(session,res) {
         res.setHeader("Access-Control-Allow-Origin", "*");
         res.setHeader("Access-Control-Allow-Headers","Origin, X-Requested-With, Content-Type, Accept, Authorization");
         res.json(session);
-    } else console.log("0045 startSessionJSON("+newSession.client+","+newSession.year+") NO res object"); 
+    } else console.log("0025 startSessionJSON("+newSession.client+","+newSession.year+") NO res object"); 
 
 }
 

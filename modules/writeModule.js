@@ -10,7 +10,7 @@ import { strSymbol,timeSymbol } from './login'
 import { setSession } from './serverSession'
 import { compile } from './compile'
 
-const debugFlag=true;
+const debugFlag=false;
 
 const HTMLSPACE=" "; 
 

@@ -56,7 +56,7 @@ const iSNAM = 17;
 
 export function makeStatusData(response) {
 
-    const debugFlagMSD=true;
+    const debugFlagMSD=false;
 
  //   const page = response[D_Page];
     
