@@ -7,7 +7,7 @@ import { J_ACCT } from '@/modules/terms';
 
 let config:string|null;
 
-const debugFlag=true;
+const debugFlag=false;
 
 // data that can be computed synchronously
 let reqBody:String[] | null;

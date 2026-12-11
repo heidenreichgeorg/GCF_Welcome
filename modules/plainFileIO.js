@@ -4,10 +4,10 @@ import * as fs from 'fs';
 
 
 // debugFlag level violates admin confidentiality
-const debugFlag=true;
+const debugFlag=false;
 
 // SETTING THIS WILL VIOLATE PRIVACY AT ADMIN CONSOLE
-const debugFlagReport=true;
+const debugFlagReport=false;
 
 const MAIN = "main.json";
 
@@ -134,7 +134,7 @@ export async function bucketDownload(bpStorage,partner,client,year,jData,startSe
 
                 session = makeSession(strBody,partner,client,year,txnPattern)
 
-                if(debugFlagReport) console.dir("0046 plainFileIO.bucketDownload session "+JSON.stringify(session));
+                if(debugFlagReport) console.dir("0046 plainFileIO.bucketDownload session #"+JSON.stringify(session).length);
 
                 // AVOID double HEADERS 
                 startSessionCB(session,callRes,jData); 
@@ -234,8 +234,6 @@ export async function handleEmails(session) {
 
         // server-side fetch needs an absolute URL
         let LOCALHOST = "127.0.0.1:3000"
-
-      // GOES INTO ENDLESS LOOP
 
         jResponse = await fetch(`http://${LOCALHOST}${REACT_APP_API_HOST}/EMAIL?${strParam}`, requestOptions)
             .then(res => res.json())
@@ -395,4 +393,5 @@ export function fbDownload(jConfig,partner,client,year,callBack,res) {
     return null;
     
 }
+
 
