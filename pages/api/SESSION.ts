@@ -18,7 +18,7 @@ export default function handler(
   console.log("SESSION.handler "+JSON.stringify(req.query));
 
   let jConfig =  init(process.argv) as any; // GH20221003 need to init for each module
-  console.log("0002 SESSION.ts argv="+process.argv+"  jConfig="+JSON.stringify(jConfig));
+  console.log("0000 SESSION.ts argv="+process.argv+"  jConfig="+JSON.stringify(jConfig));
 
   if(req && req.query && req.socket) {       
       

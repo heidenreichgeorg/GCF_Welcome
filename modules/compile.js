@@ -350,8 +350,8 @@ export function compile(sessionData) {
             let jClientTID = jLastTransaction[client];
             jClientTID[year]=jlastTID;
             if(debugFlagReport) console.log("0100 compile.compile() LAST TXN includes "+lastLine[1]+" "+lastLine[3]);
-            console.log("0100 compile.compile() LAST TXN "+jlastTID);
-        } else console.log("0100 compile.compile() LAST TXN "+lastLine[0]);
+            if(debugFlagReport) console.log("0100 compile.compile() LAST TXN "+jlastTID);
+        } else console.log("0101 compile.compile() LAST TXN "+lastLine[0]);
 
 
 

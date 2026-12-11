@@ -65,16 +65,15 @@ export function signIn(jConfig,query,remote,res,startSessionCB) {
 
 export function startSessionJSON(session,res) {
 
-    //if(debugFlag) 
-        console.log("0024 startSessionJSON="+JSON.stringify(Object.keys(session))); 
+    if(debugFlag) console.log("0024 startSessionJSON="+JSON.stringify(Object.keys(session))); 
 
     let newSession = createSession(session,res);
 
-    if(debugFlag) console.log("0026 startSessionJSON("+newSession.client+","+newSession.year+") SUCCESS sessionId="+newSession.id); 
+    if(debugFlag) console.log("0024 startSessionJSON("+newSession.client+","+newSession.year+") SUCCESS sessionId="+newSession.id); 
 
     // 20221207
     if(res) {
-        console.log("0056 startSessionJSON("+newSession.client+","+newSession.year+")");         
+        if(debugFlag) console.log("0026 startSessionJSON("+newSession.client+","+newSession.year+")");         
         res.setHeader("Access-Control-Allow-Origin", "*");
         res.setHeader("Access-Control-Allow-Headers","Origin, X-Requested-With, Content-Type, Accept, Authorization");
         res.json(session);
@@ -96,10 +95,11 @@ function processArgv(processArgv) {
     let bucket="";
     let root="";
     processArgv.forEach(function (val, index, array) {
-        if(debugFlag>1) console.log("0002 Starting server " + index + ': ' + val);
+        
+        console.log("0002 Starting server " + index + ': ' + val);
         let attribute=val.split('=');
         if(index>1 && attribute && attribute.length>1) {
-            //if(debugFlag>1) 
+            
             console.log("0006 Attribute " + index + ': ' + val);
             if(attribute[0].toLowerCase()==='root') {
                 let rawRoot=attribute[1];
