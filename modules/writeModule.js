@@ -169,18 +169,49 @@ export function book(jTXN,session) {
     
 
             location.reload(true);
-/*
-            let urlCommand = REACT_APP_API_HOST+"/LATEST?client="+body.client+"&year="+body.year+"&ext=JSON";
-            console.log("BOOK RELOAD "+urlCommand);
-            fetch(urlCommand, requestOptions) // GH20230226
-            .then(res => { console.log("BOOK REFRESH "+JSON.stringify(res.body))})
-*/            
+            
         }) .catch((e) => {
             console.log("7109 writeModule book() ERROR ");
             setStatus('error')
             console.log("7109 writeModule book() ERROR "+e.toString());
         });
 }
+
+
+
+export function send(jCred,session) {
+        // partner client year
+
+    console.log("7114 SEND TXN "+JSON.stringify(jCred));
+
+    const requestOptions = {
+        method: 'POST',
+        headers: {  'Accept': 'application/json'
+                    ,'Content-Type': 'application/json'
+                    ,'withCredentials':'true' // GH20230226
+                    ,'Access-Control-Allow-Origin': '*' // GH20230226
+                    ,'Access-Control-Allow-Headers':'Origin, X-Requested-With, Content-Type, Accept,withCredentials' // GH20230226
+                    ,'mode':'cors'
+                  },
+        body: JSON.stringify(jCred)
+    };
+
+    console.log("7116 SEND REQUEST "+JSON.stringify(requestOptions));
+
+    fetch(`${REACT_APP_API_HOST}/SEND?sessionId=${session.id}`, requestOptions)
+    .then(data => data.json())
+    .then(body => { console.log("7111 SEND RESULT "+JSON.stringify(body));
+    
+
+            location.reload(true);
+           
+        }) .catch((e) => {
+            console.log("7119 writeModule book() ERROR ");
+            setStatus('error')
+            console.log("7119 writeModule book() ERROR "+e.toString());
+        });
+}
+
 
 
 export async function writeFile(session) {  //GH20230815

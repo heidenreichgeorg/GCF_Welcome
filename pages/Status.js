@@ -25,14 +25,14 @@ Ensure the path in the script accurately points to your development entry file o
 const PFX_ASSETS = 'A';
 
 
-
+const debug=false;
 
 import { useEffect, useState } from 'react';
 import { getSession, useSession, REACT_APP_API_HOST,getCarryOver,storeCarryOver } from '../modules/sessionmanager';
 import Screen from './Screen'
 import { bigAssetValueChange,bigEUMoney,bigUSMoney,sCents20EU,sCents2EU }  from '../modules/money';
 import { CSEP, CDOT, D_Balance, D_Carry, D_CarryOver, D_Page, D_Partner, D_FixAss, D_History, D_Report, D_Schema, J_ACCT, SCREENLINES, X_ASSET_CAPTAX, X_ASSET_UNPCAP, X_ASSETS, X_JOINTLOSS } from '../modules/terms.js'
-import { book,prepareTXN,makeHistory, symbolic, L_COLUMN, T_COLUMN }  from '../modules/writeModule';
+import { book, prepareTXN, makeHistory, send, symbolic, L_COLUMN, T_COLUMN }  from '../modules/writeModule';
 import { makeBalance, makeHGBReport,makeStatusData }  from '../modules/App';
 
 
@@ -240,7 +240,10 @@ export default function Status() {
         book({'partner':session.partner,'client':session.client,'year':session.year},session)
     }
 
-    
+    function sendMail() {        
+        send({'partner':session.partner,'client':session.client,'year':session.year},session)
+    }
+
 
 
 
@@ -617,7 +620,7 @@ function handleEmails() {
         if(matrix[strKey]) {
             let txn = matrix[strKey];
 
-            console.log("doBook() FORM "+JSON.stringify());
+            if(debug) console.log("doBook() FORM "+JSON.stringify());
 
             let jTXN = buildTransaction(txn);
 
@@ -679,7 +682,7 @@ function handleEmails() {
         let txt4='Grund'; if(form.txt4) txt4=form.txt4;
         
 
-        console.log("FORM = "+JSON.stringify(form));
+        if(debug) console.log("status.js BookingForm() = "+JSON.stringify(form));
 
         return( <div><div className="attrLine"></div>
             <div className="attrLine">
@@ -1088,8 +1091,8 @@ function handleEmails() {
 
 
     // extra footer buttons
-    let aFunc=[handleJSONSave,handleWriteoffSave,handleEmails];
-    let aText=["Get JSON","Get Writeoffs","Get Emails"];
+    let aFunc=[handleJSONSave,handleWriteoffSave,handleEmails,sendMail];
+    let aText=["Get JSON","Get Writeoffs","Get Emails","Send Mail"];
     if(showAccount) {
         aFunc.push(funcKeepReceipt); aText.push(D_CarryOver);
         aFunc.push(funcHideReceipt); aText.push(page.DashBoard);
