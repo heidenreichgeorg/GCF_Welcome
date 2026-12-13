@@ -9,6 +9,7 @@
 
 const debugFlag=true;
 const debugFlagReport=true;
+const debugAuth=true;
 
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { createTransport  } from "nodemailer"
@@ -96,9 +97,9 @@ function sendMail(session:any, res:NextApiResponse<any>,jData:any) {
          
             let serverAddr = localhost();
 
-            fbSendMail(session);
+            fbSendMail(session).then(()=>{console.log("0658 app.post SENT "+sessionId);  });
                 
-            console.log("0654 app.post SEND NO EXISTING session for "+sessionId);  
+            console.log("0654 app.post SENT "+sessionId);  
 
         } else {
             result="NO SESSION ID";
@@ -116,32 +117,53 @@ function sendMail(session:any, res:NextApiResponse<any>,jData:any) {
 
 const nodemailer = require('nodemailer');
 
-function fbSendMail(session:JSON) {
+async function fbSendMail(session: any) {
   
     
 
-    var transporter = createTransport({
+    const jSMTPConnect = {
       host: "smtp.strato.de",
       port: 465,
-      secure: false, // upgrades via STARTTLS
+      secureConnection: true,
+      ssl: true,
       auth: {
-        user: 'txnmailer',
-        pass: process.env.txnMailer,
-      },
-    });
+        user: 'txnmailer@bexar.de',
+        pass: process.env.txnMailer
+      }  
+    };
 
+    // CREDENTIALS
+    if(debugAuth) console.log("0660 fbSendMail createTransport "+JSON.stringify(jSMTPConnect));
+
+
+    var transporter = createTransport(jSMTPConnect);
+
+    try {
+            await transporter.verify();
+            if(debugFlag) console.log("0662 fbSendMail Server is ready to take our messages");
+
+        } catch (err) {
+            console.error("0661 fbSendMail Verification failed:", err);
+    }
     
     var mailOptions = {
-      from: '"Klaus" <klaus@test.de>',
+      from: '"TXNService" <webmaster@bexar.de>',
       to: 'txnmailer@bexar.de',
       subject: 'Mr. Watson -- come here',
-      text: 'I need to see you'
+      text: JSON.stringify(session.sheetCells)+'\n \n \n'
     };
     
     transporter.sendMail(mailOptions, function(err, info){
-      if (err) throw err;
-        console.log('0640 Message sent: ' + info.response);
-    });
+        if (err) {
+            console.log('0661 Message error: ' + err.toString());
+            throw err;
+        }
+        if(debugFlag) console.log('0664 Message sent: ' + info.response);
+
+        transporter.close();
+    })
+
 }
+
 
 
