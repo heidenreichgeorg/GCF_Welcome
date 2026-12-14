@@ -373,11 +373,11 @@ export function fbDownload(jConfig,partner,client,year,callBack,res) {
             if(debugFlag) console.log("0016 plainFileIO.fbDownload FILEBASE CONFIG fbConfig="+JSON.stringify(fbConfig))
 
             // GH20261207 EMAIL-based READ
-            // compute1(emailDownload,fbConfig,partner,client,year,jConfig,callBack,res); 
+            compute1(emailDownload,fbConfig,partner,client,year,jConfig,callBack,res); 
 
 
             // FILE-based READ
-            compute1(bucketDownload,fbConfig,partner,client,year,jConfig,callBack,res);
+            // compute1(bucketDownload,fbConfig,partner,client,year,jConfig,callBack,res);
             return "fbDownload";
         } else {
             console.error("0033 plainFileIO.fbDownload NO FILEBASE CONFIG but jConfig="+JSON.stringify(jConfig))

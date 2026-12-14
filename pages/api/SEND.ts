@@ -9,20 +9,16 @@
 
 const debugFlag=true;
 const debugFlagReport=true;
-const debugAuth=true;
 
 import type { NextApiRequest, NextApiResponse } from 'next'
-import { createTransport  } from "nodemailer"
 
-import { strSymbol,timeSymbol } from '../../modules/login'
-import  { init,localhost,setSession,signIn } from '../../modules/serverSession'
-
+import  { init,localhost,signIn } from '../../modules/serverSession'
+import  { save2Bucket } from '../../modules/writeModule'
 
 
 // data that can be computed synchronously
 let reqBody:String[] | null;
-let sessionTime="";
-let nextSessionId= "";
+
 let partner = ""; // GH20250112
 let client = "";
 let year="";
@@ -35,11 +31,11 @@ export default function handler(
   if(req) {
 
     if(req.query) {       
-      if(debugFlag) console.log("0090 SEND.handler query="+JSON.stringify(req.query));
+      if(debugFlag) console.log("0090 WRITE.handler query="+JSON.stringify(req.query));
 
       let jConfig =  init(process.argv) as any; // GH20221003 need to init for each module
           
-      if(debugFlag) console.log("0092 SEND.handler config="+jConfig.bucket);
+      if(debugFlag) console.log("0092 WRITE.handler config="+jConfig.bucket);
 
       if(req.body) {       
         reqBody = req.body;
@@ -48,42 +44,40 @@ export default function handler(
         year = req.body.year;
         const query:JSON = <JSON><unknown> { "ext":"JSON", "partner":partner, "client":client, "year":year  }
         // GH20250112
-        if(debugFlag) console.log("0094 SEND.handler "+JSON.stringify(query));
-        sessionTime=timeSymbol();
-        nextSessionId= strSymbol(sessionTime+client+year+sessionTime);
+        if(debugFlag) console.log("0094 WRITE.handler "+JSON.stringify(query));
 
-        signIn(jConfig,query,req.socket.remoteAddress,res,sendMail); 
+        signIn(jConfig,query,req.socket.remoteAddress,res,writeFile); 
 
       }
       else {
-        console.log("0095 SEND.handler  NO VALID req.body");
+        console.log("0095 WRITE.handler  NO VALID req.body");
         res.json({ id: '0123', code : "NO VALID req.body"});
       }
     }
     else {
-      console.log("0097 SEND.handler  NO VALID req.query");
+      console.log("0097 WRITE.handler  NO VALID req.query");
       res.json({ id: '0123', code : "NO VALID req.query"});
     }
   
   }
   else {
-    console.log("0061 SEND.handler  NO VALID req");
+    console.log("0061 WRITE.handler  NO VALID req");
     res.json({ id: '0123', code : "NO VALID req"});
   }
 }
 
 
-function sendMail(session:any, res:NextApiResponse<any>,jData:any) {
+function writeFile(session:any, res:NextApiResponse<any>,jData:any) {
   
     let sessionId = session.id; 
     
   
     if(debugFlag) {
-      if(session) console.log("0648 app.post SEND sendMail id="+sessionId+" session=#"+JSON.stringify(session.length));
-      else console.dir("0649 app.post SEND sendMail EMPTY txn");
+      if(session) console.log("0648 app.post WRITE writeFile id="+sessionId+" session=#"+JSON.stringify(session.length));
+      else console.dir("0649 app.post WRITE writeFile EMPTY txn");
     }
 
-    if(debugFlagReport) console.log("0650 app.post SEND config("+JSON.stringify(jData)+")");
+    if(debugFlagReport) console.log("0650 app.post WRITE config("+JSON.stringify(jData)+")");
 
     var result="SERVER BOOKED";
     
@@ -95,19 +89,31 @@ function sendMail(session:any, res:NextApiResponse<any>,jData:any) {
         
         if(sessionId ) {
          
-            let serverAddr = localhost();
+            
+            
 
-            fbSendMail(session).then(()=>{console.log("0658 app.post SENT "+sessionId);  });
-                
+              // write to local file
+
+              let serverAddr = localhost();
+              // async
+              save2Bucket(jData,session,partner,client,year)
+                  .then(result => { 
+                    if(res) {          
+                        res.json({url:serverAddr+'/LATEST', partner, client, year, 'result':result  }) // dummy call
+                        if(debugFlagReport) console.log("0614 app.post save2Bucket-> "+JSON.stringify(result));
+                    }
+                  });
+      
+             
             console.log("0654 app.post SENT "+sessionId);  
 
         } else {
             result="NO SESSION ID";
-            console.log("0655 app.post SEND NO sessionId");
+            console.log("0655 app.post WRITE NO sessionId");
         }        
     } else {
         result="NO EXISTING SESSION";
-        console.log("0657 app.post SEND NO EXISTING session for "+sessionId);
+        console.log("0657 app.post WRITE NO EXISTING session for "+sessionId);
     }        
   
     return session;
@@ -115,55 +121,6 @@ function sendMail(session:any, res:NextApiResponse<any>,jData:any) {
 
 
 
-const nodemailer = require('nodemailer');
-
-async function fbSendMail(session: any) {
-  
-    
-
-    const jSMTPConnect = {
-      host: "smtp.strato.de",
-      port: 465,
-      secureConnection: true,
-      ssl: true,
-      auth: {
-        user: 'txnmailer@bexar.de',
-        pass: process.env.txnMailer
-      }  
-    };
-
-    // CREDENTIALS
-    if(debugAuth) console.log("0660 fbSendMail createTransport "+JSON.stringify(jSMTPConnect));
-
-
-    var transporter = createTransport(jSMTPConnect);
-
-    try {
-            await transporter.verify();
-            if(debugFlag) console.log("0662 fbSendMail Server is ready to take our messages");
-
-        } catch (err) {
-            console.error("0661 fbSendMail Verification failed:", err);
-    }
-    
-    var mailOptions = {
-      from: '"TXNService" <webmaster@bexar.de>',
-      to: 'txnmailer@bexar.de',
-      subject: 'Mr. Watson -- come here',
-      text: JSON.stringify(session.sheetCells)+'\n \n \n'
-    };
-    
-    transporter.sendMail(mailOptions, function(err, info){
-        if (err) {
-            console.log('0661 Message error: ' + err.toString());
-            throw err;
-        }
-        if(debugFlag) console.log('0664 Message sent: ' + info.response);
-
-        transporter.close();
-    })
-
-}
 
 
 

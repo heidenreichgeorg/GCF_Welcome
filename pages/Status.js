@@ -240,7 +240,7 @@ export default function Status() {
         book({'partner':session.partner,'client':session.client,'year':session.year},session)
     }
 
-    function sendMail() {  
+    function writeFile() {  
         
         window.s//essionStorage.setKey("sessionId",session.sessionId);
 
@@ -1102,8 +1102,8 @@ function handleEmails() {
 
 
     // extra footer buttons
-    let aFunc=[handleJSONSave,handleWriteoffSave,handleEmails,sendMail];
-    let aText=["Get JSON","Get Writeoffs","Get Emails","Send Mail"];
+    let aFunc=[handleJSONSave,handleWriteoffSave,handleEmails,writeFile];
+    let aText=["Get JSON","Get Writeoffs","Update","Write File"];
     if(showAccount) {
         aFunc.push(funcKeepReceipt); aText.push(D_CarryOver);
         aFunc.push(funcHideReceipt); aText.push(page.DashBoard);
