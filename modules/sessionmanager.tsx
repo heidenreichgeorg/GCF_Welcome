@@ -11,7 +11,7 @@ export const REACT_APP_API_HOST="/api"
 
 const SessionContext = createContext<Session>({})
 
-const SX_SESSION = 'session';
+export const SX_SESSION = 'session';
 const LX_CARRYOVER = 'carryOver';
 
 export function useSession() {

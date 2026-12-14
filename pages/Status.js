@@ -28,7 +28,7 @@ const PFX_ASSETS = 'A';
 const debug=false;
 
 import { useEffect, useState } from 'react';
-import { getSession, useSession, REACT_APP_API_HOST,getCarryOver,storeCarryOver } from '../modules/sessionmanager';
+import { getSession, useSession, REACT_APP_API_HOST,getCarryOver,storeCarryOver , SX_SESSION } from '../modules/sessionmanager';
 import Screen from './Screen'
 import { bigAssetValueChange,bigEUMoney,bigUSMoney,sCents20EU,sCents2EU }  from '../modules/money';
 import { CSEP, CDOT, D_Balance, D_Carry, D_CarryOver, D_Page, D_Partner, D_FixAss, D_History, D_Report, D_Schema, J_ACCT, SCREENLINES, X_ASSET_CAPTAX, X_ASSET_UNPCAP, X_ASSETS, X_JOINTLOSS } from '../modules/terms.js'
@@ -240,8 +240,13 @@ export default function Status() {
         book({'partner':session.partner,'client':session.client,'year':session.year},session)
     }
 
-    function sendMail() {        
+    function sendMail() {  
+        
+        window.s//essionStorage.setKey("sessionId",session.sessionId);
+
         send({'partner':session.partner,'client':session.client,'year':session.year},session)
+
+        //if(debug) console.log("0900 send Mail with sessionId="+window.sessionStorage.getKey("sessionId"));
     }
 
 
@@ -367,13 +372,19 @@ function handleEmails() {
 
         fetch(`${REACT_APP_API_HOST}/EMAIL?${strParam}`, requestOptions)
             .then(data => data.json())
-            .then(body => { console.log("1208 handleEmails EMAIL RESULT "+JSON.stringify(body));
-            
+            .then(body => { 
+                
+                sessionStorage.setItem(SX_SESSION,JSON.stringify(body));           
 
                 location.reload(true);
+
+                if(body) {
+                    if(body.sheetCells) console.log("1210 EMAIL handleEmails gets transactions #"+body.sheetCells.length);
+                    else console.log("1211 EMAIL handleEmails gets "+JSON.stringify(body));
+                } else console.log("1213 EMAIL handleEmails nobody");
+
             }) .catch((e) => {
-                //console.log("1209 EMAIL handleEmails ERROR ");
-                //setStatus('error')
+                                
                 console.log("1209 EMAIL handleEmails ERROR "+e.toString());
             });
   }

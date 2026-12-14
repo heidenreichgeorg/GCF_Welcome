@@ -8,22 +8,22 @@
 
 
 const debugFlag=false;
+const debugAuth=false;
 const debugFlagReport=false;
 
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { createTransport  } from "nodemailer"
 
 import  { formatTXN  } from '../../modules/compile'
-import { strSymbol,timeSymbol } from '../../modules/login'
+import { currentHash, timeSymbol } from '../../modules/login'
 import  { init,localhost,setSession,signIn } from '../../modules/serverSession'
-import  { save2Bucket,symbolic } from '../../modules/writeModule'
+import  { symbolic } from '../../modules/writeModule'
 
 
 
 // data that can be computed synchronously
 let reqBody:String[] | null;
-let sessionTime="";
-let nextSessionId= "";
+
 let partner = ""; // GH20250112
 let client = "";
 let year="";
@@ -50,15 +50,9 @@ export default function handler(
         const query:JSON = <JSON><unknown> { "ext":"JSON", "partner":partner, "client":client, "year":year  }
         // GH20250112
         if(debugFlag) console.log("0064 BOOK.handler "+JSON.stringify(query));
-        sessionTime=timeSymbol();
-        nextSessionId= strSymbol(sessionTime+client+year+sessionTime);
+               
 
         signIn(jConfig,query,req.socket.remoteAddress,res,bookTransaction); 
-
-
-        // Gh20261211
-              fbSendMail();
-
 
       }
       else {
@@ -93,7 +87,6 @@ function bookTransaction(session:any, res:NextApiResponse<any>,jData:any) {
 
     var result="SERVER BOOKED";
     
-    let partner= session.partner;
     let client = session.client;
     let year   = session.year;
     
@@ -103,10 +96,17 @@ function bookTransaction(session:any, res:NextApiResponse<any>,jData:any) {
 
           if(debugFlagReport) console.log("0612 app.post BOOK jTXN('"+(arrTransaction?JSON.stringify(arrTransaction.join(';')):"---")+"')");
 
-          // modifies session object and stores it under new sessionId
-          session = bookSheet(session,arrTransaction,sessionTime,nextSessionId);
+          // modifies session object and stores it under new sessionId          
+          session = bookSheet(session,arrTransaction,currentHash(client,year));
 
+          console.log("0614 BOOK bookTransaction will send "+JSON.stringify(session));
           
+          fbSendMail(session).then(()=>{console.log("0658 app.post SENT "+sessionId);  });
+                
+          /*
+
+          write to local file
+
           let serverAddr = localhost();
           // async
           save2Bucket(jData,session,partner,client,year)
@@ -116,7 +116,8 @@ function bookTransaction(session:any, res:NextApiResponse<any>,jData:any) {
                     if(debugFlagReport) console.log("0614 app.post save2Bucket-> "+JSON.stringify(result));
                 }
               });
-                
+  
+            */
           
         } else {
             result="NO SESSION ID";
@@ -131,7 +132,7 @@ function bookTransaction(session:any, res:NextApiResponse<any>,jData:any) {
 }
 
 
-function bookSheet(session:any,tBuffer:string[]|null,sessionTime:String,nextSessionId:String) {
+function bookSheet(session:any,tBuffer:string[]|null,nextSessionId:String) {
 
   if(session) {
       if(session.sheetName) {
@@ -153,7 +154,7 @@ function bookSheet(session:any,tBuffer:string[]|null,sessionTime:String,nextSess
 
                   numLines = session.sheetCells.push(tBuffer); 
 
-                  session.time=sessionTime;
+                  session.time=timeSymbol();
                   session.id=nextSessionId;
 
                   if(debugFlagReport) console.dir("1452 sheets.bookSheet APPEND  "+JSON.stringify(tBuffer)+" to ("+client+","+year+") #"+numLines);
@@ -179,34 +180,96 @@ function bookSheet(session:any,tBuffer:string[]|null,sessionTime:String,nextSess
   return session;
 }
 
-const nodemailer = require('nodemailer');
 
-function fbSendMail() {
+
+async function fbSendMail(session: any) {
   
     
 
-    var transporter = createTransport({
-      host: "smtp://strato.de",
+    const jSMTPConnect = {
+      host: "smtp.strato.de",
       port: 465,
-      secure: false, // upgrades via STARTTLS
+      secureConnection: true,
+      ssl: true,
       auth: {
-        user: 'txnmailer',
-        pass: process.env.txnMailer,
-      },
-    });
+        user: 'txnmailer@bexar.de',
+        pass: process.env.txnMailer
+      }  
+    };
 
+    // CREDENTIALS
+    if(debugAuth) console.log("0660 fbSendMail createTransport "+JSON.stringify(jSMTPConnect));
+
+
+    var transporter = createTransport(jSMTPConnect);
+
+    try {
+            await transporter.verify();
+            if(debugFlag) console.log("0662 fbSendMail Server is ready to take our messages");
+
+        } catch (err) {
+            console.error("0661 fbSendMail Verification failed:", err);
+    }
     
     var mailOptions = {
-      from: '"Klaus" <klaus@test.de>',
-      to: 'peter@bexar.de',
-      subject: 'Mr. Watson -- come here',
-      text: 'I need to see you'
+      from: '"TXNService" <webmaster@bexar.de>',
+      to: 'txnmailer@bexar.de',
+      subject: session.id,
+      text: JSON.stringify(session)+'\n \n \n'
     };
     
     transporter.sendMail(mailOptions, function(err, info){
-      if (err) throw err;
-        console.log('Message sent: ' + info.response);
-    });
+        if (err) {
+            console.log('0661 Message error: ' + err.toString());
+            throw err;
+        }
+        if(debugFlag) console.log('0664 Message sent: ' + info.response);
+
+        transporter.close();
+    })
+
 }
 
+
+const nodemailer = require('nodemailer');
+
+
+function sendMail(session:any, res:NextApiResponse<any>,jData:any) {
+  
+    let sessionId = session.id; 
+    
+  
+    if(debugFlag) {
+      if(session) console.log("0648 app.post SEND sendMail id="+sessionId+" session=#"+JSON.stringify(session.length));
+      else console.dir("0649 app.post SEND sendMail EMPTY txn");
+    }
+
+    if(debugFlagReport) console.log("0650 app.post SEND config("+JSON.stringify(jData)+")");
+
+    var result="SERVER BOOKED";
+    
+    let client = session.client;
+    let year   = session.year;
+    
+    if(client && year) {
+        
+        if(sessionId ) {
+         
+            let serverAddr = localhost();
+
+            fbSendMail(session).then(()=>{console.log("0658 app.post SENT "+sessionId);  });
+                
+            console.log("0654 app.post SENT "+sessionId);  
+
+        } else {
+            result="NO SESSION ID";
+            console.log("0655 app.post SEND NO sessionId");
+        }        
+    } else {
+        result="NO EXISTING SESSION";
+        console.log("0657 app.post SEND NO EXISTING session for "+sessionId);
+    }        
+  
+    return session;
+}
 
