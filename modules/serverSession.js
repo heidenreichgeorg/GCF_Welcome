@@ -2,8 +2,10 @@
 
 import { networkInterfaces } from 'os';
 import { strSymbol,timeSymbol } from './login'
-import { fbDownload } from './plainFileIO.js' 
+
+import { fbDownload,emDownload } from './plainFileIO.js' 
 //import { fbDownload } from './fireBaseBucket.js' 
+
 import { compile } from './compile.js'
 import { PORT } from './terms.js'
 
@@ -23,9 +25,8 @@ var nets;
 export function signIn(jConfig,query,remote,res,startSessionCB) {
     
     nets = networkInterfaces();
-
     
-    console.log("0008  signIn at root "+JSON.stringify(jConfig)+"  for "+JSON.stringify(query));
+    console.log("0008  signIn at root "+(jConfig?JSON.stringify(jConfig):"%")+"  for "+JSON.stringify(query));
 
     if(query && query.partner && query.partner.length>1 ) { // && (query.partner == "[a-zA-Z0-9]")) {
 
@@ -44,9 +45,14 @@ export function signIn(jConfig,query,remote,res,startSessionCB) {
                 console.log("0010 signIn for partner="+partner+"  client="+client+"  year="+year);
 
                 let id=null;
+                if(jConfig && jConfig.root && jConfig.bucket)
                 {
-                    console.log ( "0012 signIn READ BUCKET FOR COLD START jConfig="+JSON.stringify(jConfig));
+                    console.log ( "0012 signIn READ FILE FOR COLD START jConfig="+JSON.stringify(jConfig));
                     fbDownload(jConfig,partner,client,year,startSessionCB,res); // avoid double response
+                }
+                else {
+                    console.log ( "0014 signIn GET EMAIL FOR COLD START ");
+                    emDownload(jConfig,partner,client,year,startSessionCB,res); // avoid double response
                 }
                             
             } else console.log ( "0027 signIn file no valid year for query="+JSON.stringify(query)+",addr="+remote);

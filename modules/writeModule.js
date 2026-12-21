@@ -179,10 +179,10 @@ export function book(jTXN,session) {
 
 
 
-export function send(jCred,session) {
+export function sendFile2Mail(jCred,session) { // and send per email
         // partner client year
 
-    console.log("7114 SEND TXN "+JSON.stringify(jCred));
+    console.log("7114 sendFile2Mail TXN "+JSON.stringify(jCred));
 
     const requestOptions = {
         method: 'POST',
@@ -196,19 +196,19 @@ export function send(jCred,session) {
         body: JSON.stringify(jCred)
     };
 
-    console.log("7116 SEND REQUEST "+JSON.stringify(requestOptions));
+    console.log("7116 sendFile2Mail REQUEST "+JSON.stringify(requestOptions));
 
     fetch(`${REACT_APP_API_HOST}/SEND?sessionId=${session.id}`, requestOptions)
     .then(data => data.json())
-    .then(body => { console.log("7111 SEND RESULT "+JSON.stringify(body));
+    .then(body => { console.log("7111 sendFile2Mail RESULT "+JSON.stringify(body));
     
 
             location.reload(true);
            
         }) .catch((e) => {
-            console.log("7119 writeModule book() ERROR ");
+            console.log("7119 sendFile2Mail() ERROR ");
             setStatus('error')
-            console.log("7119 writeModule book() ERROR "+e.toString());
+            console.log("7119 sendFile2Mail() ERROR "+e.toString());
         });
 }
 

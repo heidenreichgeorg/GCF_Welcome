@@ -4,10 +4,9 @@ import * as fs from 'fs';
 
 
 // debugFlag level violates admin confidentiality
-const debugFlag=false;
-
 // SETTING THIS WILL VIOLATE PRIVACY AT ADMIN CONSOLE
-const debugFlagReport=false;
+const debugFile=true;
+
 
 const MAIN = "main.json";
 
@@ -45,7 +44,7 @@ function getFileContents(fileName) {
       if (err) { console.log("0033 getFileContents FAILED "+JSON.stringify(err));reject(null);  }
 
 
-      if(debugFlag) console.log("0030 getFileContents  "+JSON.stringify(data));
+      if(debugFile) console.log("0030 getFileContents  "+JSON.stringify(data));
       resolve(data ? data.toString() : null)
     });
   })
@@ -74,12 +73,12 @@ function makeSession(strBody,partner,client,year,txnPattern) {
         try {
           // GH20231127 using jConfig, add local txnPattern data
           session.txnPattern = JSON.parse(txnPattern);
-          if(debugFlag) console.log("0050 plainFileIO.makeSession set txnPattern keys="+JSON.stringify(Object.keys(session)));
+          if(debugFile) console.log("0050 plainFileIO.makeSession set txnPattern keys="+JSON.stringify(Object.keys(session)));
         } catch(err) {
           console.error("0053 plainFileIO.makeSession txnPattern="+txnPattern+" ERR "+err.toString());
         }
       }
-      else if(debugFlag) console.log("0058 plainFileIO.makeSession by reading these keys="+JSON.stringify(Object.keys(session)));
+      else if(debugFile) console.log("0058 plainFileIO.makeSession by reading these keys="+JSON.stringify(Object.keys(session)));
 
       return session;
 }
@@ -87,7 +86,7 @@ function makeSession(strBody,partner,client,year,txnPattern) {
 
 export async function bucketDownload(bpStorage,partner,client,year,jData,startSessionCB,callRes) {
 
-    if(debugFlag) console.log('0038 plainFileIO.bucketDownload jData '+JSON.stringify(jData))
+    if(debugFile) console.log('0038 plainFileIO.bucketDownload jData '+JSON.stringify(jData))
         let sClient = client.replace('.','_');
     let iYear = 0
     try {
@@ -112,13 +111,13 @@ export async function bucketDownload(bpStorage,partner,client,year,jData,startSe
             } catch(e) {}
 
 
-            if(debugFlag>1) console.log('0040 plainFileIO.bucketDownload read '+txnFileName+' --> '+txnPattern)
+            if(debugFile>1) console.log('0040 plainFileIO.bucketDownload read '+txnFileName+' --> '+txnPattern)
 
 
 
             // GH20250212 read local main.json from a file
             const dataFilePath = localPath+client+slash+year+slash+MAIN;
-            if(debugFlag>1) console.log('0042 plainFileIO.bucketDownload read root/entity/client/year/txnPattern.txt; '+txnPattern)
+            if(debugFile>1) console.log('0042 plainFileIO.bucketDownload read root/entity/client/year/txnPattern.txt; '+txnPattern)
 
             try {
 
@@ -128,20 +127,20 @@ export async function bucketDownload(bpStorage,partner,client,year,jData,startSe
                 //Read data from the JSON file
                 let strBody = await fs.promises.readFile(dataFilePath,  'utf8');
 
-                if(debugFlag) console.log("0044 plainFileIO.bucketDownload plain local file read "+dataFilePath+" DONE");
+                if(debugFile) console.log("0044 plainFileIO.bucketDownload plain local file read "+dataFilePath+" DONE");
                 // GH20250714
                 // console.log("0046 plainFileIO.bucketDownload plain  file read "+strBody);
 
                 session = makeSession(strBody,partner,client,year,txnPattern)
 
-                if(debugFlagReport) console.dir("0046 plainFileIO.bucketDownload session #"+JSON.stringify(session).length);
+                if(debugFile) console.dir("0046 plainFileIO.bucketDownload session #"+JSON.stringify(session).length);
 
                 // AVOID double HEADERS 
                 startSessionCB(session,callRes,jData); 
                 // 3rd param to startSessionCB JData is from config = 1st arg on calling plainFileIO.js
     
 
-                if(debugFlagReport) console.dir("0048 plainFileIO.bucketDownload returned from startSessionCB ");
+                if(debugFile) console.dir("0048 plainFileIO.bucketDownload returned from startSessionCB ");
 
                 return null;
             } catch(e) {
@@ -157,7 +156,7 @@ export async function bucketDownload(bpStorage,partner,client,year,jData,startSe
 
 export async function emailDownload(bpStorage,partner,client,year,jData,startSessionCB,callRes) {
 
-    if(debugFlag) console.log('0090 plainFileIO.emailDownload jData '+JSON.stringify(jData))
+    if(debugFile) console.log('0090 plainFileIO.emailDownload jData '+JSON.stringify(jData))
         let sClient = client.replace('.','_');
     let iYear = 0
     try {
@@ -178,23 +177,23 @@ export async function emailDownload(bpStorage,partner,client,year,jData,startSes
 
                 let session = {'partner':partner,'client':client,'year':year};
 
-                if(debugFlag) console.log("0092 plainFileIO.emailDownload session= "+JSON.stringify(session));
+                if(debugFile) console.log("0092 plainFileIO.emailDownload session= "+JSON.stringify(session));
 
 
                 let strBody = await handleEmails(session);
 
-                if(debugFlag) console.log("0094 plainFileIO.emailDownload received email= #"+strBody.length+" DONE");
+                if(debugFile) console.log("0094 plainFileIO.emailDownload received email= #"+strBody.length+" DONE");
 
                 session = makeSession(strBody,partner,client,year,null)
 
-                if(debugFlagReport) console.dir("0096 plainFileIO.emailDownload session #"+JSON.stringify(session).length);
+                if(debugFile) console.dir("0096 plainFileIO.emailDownload session #"+JSON.stringify(session).length);
 
                 // AVOID double HEADERS 
                 startSessionCB(session,callRes,jData); 
                 // 3rd param to startSessionCB JData is from config = 1st arg on calling plainFileIO.js
     
 
-                if(debugFlagReport) console.dir("0098 plainFileIO.emailDownload returned from startSessionCB ");
+                if(debugFile) console.dir("0098 plainFileIO.emailDownload returned from startSessionCB ");
 
                 return null;
 
@@ -209,7 +208,7 @@ export async function emailDownload(bpStorage,partner,client,year,jData,startSes
 
 export async function handleEmails(session) {
 
-        if(debugFlag) console.log("1300 handleEmails");
+        if(debugFile) console.log("1300 handleEmails");
         
         let jResponse = {};
 
@@ -224,11 +223,11 @@ export async function handleEmails(session) {
                         },
                 body: JSON.stringify(session)
         };
-        if(debugFlag) console.log("1302 handleEmails EMAIL REQUEST "+JSON.stringify(requestOptions));
+        if(debugFile) console.log("1302 handleEmails EMAIL REQUEST "+JSON.stringify(requestOptions));
 
 
         let strParam=`partner=${session.partner}&client=${session.client}&year=${session.year}`
-        if(debugFlag) console.log("1304 handleEmails EMAIL PARAMS "+strParam);
+        if(debugFile) console.log("1304 handleEmails EMAIL PARAMS "+strParam);
         
 
 
@@ -246,7 +245,7 @@ export async function handleEmails(session) {
             }) .catch((e) => {
                 //console.log("1309 EMAIL handleEmails ERROR ");
                 //setStatus('error')
-                if(debugFlag) console.log("1309 EMAIL handleEmails ERROR "+e.toString());
+                if(debugFile) console.log("1309 EMAIL handleEmails ERROR "+e.toString());
             });
 
       console.log("1310 handleEmails() RESULT #"+JSON.stringify(jResponse).length);
@@ -265,7 +264,7 @@ export async function bucketUpload(bpStorage,partner,client,year,jData,startSess
 
   let downloadUrl = "no bpStorage";
 
-  if(debugFlag) console.log("0070 plainFileIO.bucketUpload plain local file write ENTER");
+  if(debugFile) console.log("0070 plainFileIO.bucketUpload plain local file write ENTER");
 
 
     // sanitize input
@@ -304,7 +303,7 @@ export async function bucketUpload(bpStorage,partner,client,year,jData,startSess
 	            // Write the updated data to the JSON file
     	        let writeResult = await fs.promises.writeFile(dataFilePath, JSON.stringify(jData));
 
-              if(debugFlag) console.log("0072 plainFileIO.bucketUpload plain local file write DONE: "+dataFilePath);
+              if(debugFile) console.log("0072 plainFileIO.bucketUpload plain local file write DONE: "+dataFilePath);
 
 
             } catch(e) {
@@ -334,7 +333,7 @@ export function loadFBConfig(dir,config) {
         //    sec:
         
         
-            if(debugFlag) console.log("0054 loadFBConfig from "+fileName);
+            if(debugFile) console.log("0054 loadFBConfig from "+fileName);
             try {
               let configStr = fs.readFileSync(fileName, 'utf8');
               if(configStr) {
@@ -357,7 +356,7 @@ export function loadFBConfig(dir,config) {
         'usermail':process.env.usermail,
         'userpassword':process.env.userpassword
       }
-      if(debugFlag) console.log("0052 READ SET fbConfig from env(.local)");              
+      if(debugFile) console.log("0052 READ SET fbConfig from env(.local)");              
     }
     return fbConfig;
 } 
@@ -366,18 +365,15 @@ export function loadFBConfig(dir,config) {
 
 export function fbDownload(jConfig,partner,client,year,callBack,res) {
     if(jConfig) {
-        if(debugFlag) console.log("0016 plainFileIO.fbDownload with jConfig="+JSON.stringify(jConfig))
+        if(debugFile) console.log("0016 plainFileIO.fbDownload with jConfig="+JSON.stringify(jConfig))
         // FILEBASE
         const fbConfig = loadFBConfig(jConfig.root,jConfig.bucket);
         if(fbConfig) {        
-            if(debugFlag) console.log("0016 plainFileIO.fbDownload FILEBASE CONFIG fbConfig="+JSON.stringify(fbConfig))
-
-            // GH20261207 EMAIL-based READ
-            compute1(emailDownload,fbConfig,partner,client,year,jConfig,callBack,res); 
+            if(debugFile) console.log("0016 plainFileIO.fbDownload FILEBASE CONFIG fbConfig="+JSON.stringify(fbConfig))
 
 
             // FILE-based READ
-            // compute1(bucketDownload,fbConfig,partner,client,year,jConfig,callBack,res);
+            compute1(bucketDownload,fbConfig,partner,client,year,jConfig,callBack,res);
             return "fbDownload";
         } else {
             console.error("0033 plainFileIO.fbDownload NO FILEBASE CONFIG but jConfig="+JSON.stringify(jConfig))
@@ -387,11 +383,23 @@ export function fbDownload(jConfig,partner,client,year,callBack,res) {
       let fbConfig={
 
       }
-      if(debugFlag) console.log("0031 server.fbDownload NO jConfig FROM SERVER")
+      if(debugFile) console.log("0031 server.fbDownload NO jConfig FROM SERVER")
     }
     
     return null;
     
 }
 
+export function emDownload(jConfig,partner,client,year,callBack,res) {
+    
+      if(debugFile) console.log("0016 plainFileIO.emDownload")
+      // FILEBASE
+      
+      // GH20261207 EMAIL-based READ
+      compute1(emailDownload,{},partner,client,year,jConfig,callBack,res); 
+
+
+      return "emDownload";
+      
+}
 

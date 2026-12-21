@@ -34,7 +34,8 @@ export default function handler(
     const query:JSON = <JSON><unknown> { 'ext':'JSON', 'partner':partner, 'client':client, year:year  }
     console.log("    DOWNLOAD.handler "+JSON.stringify(query));
 
-      signIn(jConfig,query,req.socket.remoteAddress,res,downloadJSON); 
+      // read from eMail
+      signIn(null,query,req.socket.remoteAddress,res,downloadJSON); 
   }
   else res.json({ id: '0123', code : "NO VALID QUERY"})
 }

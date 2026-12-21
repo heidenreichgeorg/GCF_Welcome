@@ -46,6 +46,7 @@ export default function handler(
     const query = { "ext":"JSON", "client":client, "partner":partner, "year":year  }; // GH20250112
     if(debugFlag) console.log("0001 ADDACCOUNT.handler "+JSON.stringify(query));
 
+      // read from file
       signIn(jConfig,query,req.socket.remoteAddress,res,downloadPlusAcct); 
   }
   else res.json({ id: '0123', code : "NO VALID QUERY"})

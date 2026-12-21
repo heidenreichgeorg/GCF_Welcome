@@ -1,5 +1,5 @@
 // violates confidentials secrecy
-const debugFlagAUTH=false;
+const debugSESSION=true;
 
 // Next.js API route support: https://nextjs.org/docs/api-routes/introduction
 import type { NextApiRequest, NextApiResponse } from 'next'
@@ -26,14 +26,17 @@ export default function handler(
       const query:JSON = <JSON><unknown> { 'partner':partner, 'client':client, 'year':year, 'auth':auth  }
       console.log("0004 SESSION.ts handler "+JSON.stringify(query)+" jConfig="+JSON.stringify(jConfig));
     
-      // NO sign-in login authenticat
+      // NO sign-in login authenticate
       if(auth==currentHash(""+client+(""+partner),year)) {
-        signIn(jConfig,query,req.socket.remoteAddress,res,startSessionJSON); 
-        if(debugFlagAUTH) console.log("0006 good auth "+JSON.stringify(req.query));
+
+        // read from eMail
+        signIn(null,query,req.socket.remoteAddress,res,startSessionJSON); 
+        if(debugSESSION) console.log("0006 good auth "+JSON.stringify(req.query));
+
       } else  {
 
-        if(debugFlagAUTH) console.log("0005 no match "+JSON.stringify(query));
-        if(debugFlagAUTH) console.log("0005 wrong auth "+JSON.stringify(req.query));
+        if(debugSESSION) console.log("0005 no match "+JSON.stringify(query));
+        if(debugSESSION) console.log("0005 wrong auth "+JSON.stringify(req.query));
 
         res.json({ id: '0666', code : "NO VALID AUTH"})
       }
