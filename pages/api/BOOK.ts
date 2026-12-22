@@ -34,7 +34,7 @@ export default function handler(
   if(req) {
 
     if(req.query) {       
-      if(debugBOOKBOOKFlag) console.log("0060 BOOK.handler query="+JSON.stringify(req.query));
+      if(debugBOOK) console.log("3040 BOOK.handler query="+JSON.stringify(req.query));
 
           
       if(req.body) {       
@@ -44,7 +44,7 @@ export default function handler(
         year = req.body.year;
         const query:JSON = <JSON><unknown> { "ext":"JSON", "partner":partner, "client":client, "year":year  }
         // GH20250112
-        if(debugBOOKBOOKFlag) console.log("0064 BOOK.handler "+JSON.stringify(query));
+        if(debugBOOK) console.log("3080 BOOK.handler "+JSON.stringify(query));
                
 
         // read from eMail
@@ -52,19 +52,19 @@ export default function handler(
 
       }
       else {
-        console.log("0065 BOOK.handler  NO VALID req.body");
-        res.json({ id: '0123', code : "NO VALID req.body"});
+        console.log("3065 BOOK.handler  NO VALID req.body");
+        res.json({ id: '3065', code : "NO VALID req.body"});
       }
     }
     else {
-      console.log("0063 BOOK.handler  NO VALID req.query");
-      res.json({ id: '0123', code : "NO VALID req.query"});
+      console.log("3063 BOOK.handler  NO VALID req.query");
+      res.json({ id: '3063', code : "NO VALID req.query"});
     }
   
   }
   else {
-    console.log("0061 BOOK.handler  NO VALID req");
-    res.json({ id: '0123', code : "NO VALID req"});
+    console.log("3061 BOOK.handler  NO VALID req");
+    res.json({ id: '3061', code : "NO VALID req"});
   }
 }
 
@@ -75,11 +75,11 @@ function bookTransaction(session:any, res:NextApiResponse<any>,jData:any) {
     let arrTransaction = formatTXN(session,reqBody);
   
     if(debugBOOK) {
-      if(arrTransaction) console.log("0608 app.post BOOK bookTransaction txn="+JSON.stringify(arrTransaction));
-      else console.dir("0609 app.post BOOK bookTransaction EMPTY txn");
+      if(arrTransaction) console.log("3608 app.post BOOK bookTransaction txn="+JSON.stringify(arrTransaction));
+      else console.dir("3609 app.post BOOK bookTransaction EMPTY txn");
     }
 
-    if(debugBOOK) console.log("0610 app.post BOOK config("+JSON.stringify(jData)+")");
+    if(debugBOOK) console.log("3610 app.post BOOK config("+JSON.stringify(jData)+")");
 
     var result="SERVER BOOKED";
     
@@ -90,23 +90,23 @@ function bookTransaction(session:any, res:NextApiResponse<any>,jData:any) {
         
         if(sessionId ) {
 
-          if(debugBOOK) console.log("0612 app.post BOOK jTXN('"+(arrTransaction?JSON.stringify(arrTransaction.join(';')):"---")+"')");
+          if(debugBOOK) console.log("3612 app.post BOOK jTXN('"+(arrTransaction?JSON.stringify(arrTransaction.join(';')):"---")+"')");
 
           // modifies session object and stores it under new sessionId          
           session = bookSheet(session,arrTransaction,currentHash(client,year));
 
-          console.log("0614 BOOK bookTransaction will send "+JSON.stringify(session));
+          console.log("3614 BOOK bookTransaction will send "+JSON.stringify(session));
           
           fbSendMail(session).then(()=>{console.log("0658 app.post SENT "+sessionId);  });
                           
           
         } else {
             result="NO SESSION ID";
-            console.log("0615 app.post BOOK NO sessionId");
+            console.log("3615 app.post BOOK NO sessionId");
         }        
     } else {
         result="NO EXISTING SESSION";
-        console.log("0617 app.post BOOK NO EXISTING session for "+sessionId);
+        console.log("3617 app.post BOOK NO EXISTING session for "+sessionId);
     }        
   
     return session;
@@ -123,11 +123,11 @@ function bookSheet(session:any,tBuffer:string[]|null,nextSessionId:String) {
           if(client && year && session.sheetCells) {
 
               var numLines = session.sheetCells.length;
-              if(debugBOOK) console.dir("1450 sheets.bookSheet ENTER "+JSON.stringify(tBuffer)+" into "+session.sheetName+ " for ("+client+","+year+") with "+numLines+" lines in sheet ");
+              if(debugBOOK) console.dir("3450 sheets.bookSheet ENTER "+JSON.stringify(tBuffer)+" into "+session.sheetName+ " for ("+client+","+year+") with "+numLines+" lines in sheet ");
               
               // GH20230401
               if(!tBuffer || tBuffer.length==0) {
-                if(debugBOOK) console.dir("1451 sheets.bookSheet SAVE NO booking statement tBuffer ("+client+","+year+") #"+numLines);
+                if(debugBOOK) console.dir("3451 sheets.bookSheet SAVE NO booking statement tBuffer ("+client+","+year+") #"+numLines);
                 session.sheetCells.pop();
               } else {
                   // add hash
@@ -138,25 +138,25 @@ function bookSheet(session:any,tBuffer:string[]|null,nextSessionId:String) {
                   session.time=timeSymbol();
                   session.id=nextSessionId;
 
-                  if(debugBOOK) console.dir("1452 sheets.bookSheet APPEND  "+JSON.stringify(tBuffer)+" to ("+client+","+year+") #"+numLines);
+                  if(debugBOOK) console.dir("3452 sheets.bookSheet APPEND  "+JSON.stringify(tBuffer)+" to ("+client+","+year+") #"+numLines);
 
                           
                   if(debugBOOK) {
-                      console.log("1454 sheets.bookSheet NEW keys="+JSON.stringify(Object.keys(session.sheetCells).map((i)=>(session.sheetCells[i][0]))));
+                      console.log("3454 sheets.bookSheet NEW keys="+JSON.stringify(Object.keys(session.sheetCells).map((i)=>(session.sheetCells[i][0]))));
                   }
 
                   setSession(session);
 
-                  if(debugBOOK) console.dir("1456 sheets.bookSheet SET SESSION  "+session.id + " "+session.client + " "+session.year + " --> "+JSON.stringify(Object.keys(session)));
+                  if(debugBOOK) console.dir("3456 sheets.bookSheet SET SESSION  "+session.id + " "+session.client + " "+session.year + " --> "+JSON.stringify(Object.keys(session)));
                   
               }
               
           }
-          else if(debugBOOK) console.dir("1453 sheets.bookSheet SAVE NO DATA ("+client+","+year+")") ;
+          else if(debugBOOK) console.dir("3453 sheets.bookSheet SAVE NO DATA ("+client+","+year+")") ;
       }
-      else if(debugBOOK) console.log("1455 sheets.bookSheet SAVE NO sheetName"+session.id);
+      else if(debugBOOK) console.log("3455 sheets.bookSheet SAVE NO sheetName"+session.id);
   }
-  else if(debugBOOK) console.log("1457 sheets.bookSheet SAVE NO session");
+  else if(debugBOOK) console.log("3457 sheets.bookSheet SAVE NO session");
 
   return session;
 }
@@ -179,17 +179,17 @@ export async function fbSendMail(session: any) {
     };
 
     // CREDENTIALS
-    if(debugBOOK) console.log("0660 fbSendMail createTransport "+JSON.stringify(jSMTPConnect));
+    if(debugBOOK) console.log("3660 fbSendMail createTransport "+JSON.stringify(jSMTPConnect));
 
 
     var transporter = createTransport(jSMTPConnect);
 
     try {
             await transporter.verify();
-            if(debugBOOK) console.log("0662 fbSendMail Server is ready to take our messages");
+            if(debugBOOK) console.log("3662 fbSendMail Server is ready to take our messages");
 
         } catch (err) {
-            console.error("0661 fbSendMail Verification failed:", err);
+            console.error("3661 fbSendMail Verification failed:", err);
     }
     
     var mailOptions = {
@@ -201,10 +201,10 @@ export async function fbSendMail(session: any) {
     
     transporter.sendMail(mailOptions, function(err, info){
         if (err) {
-            console.log('0661 Message error: ' + err.toString());
+            console.log('3661 Message error: ' + err.toString());
             throw err;
         }
-        if(debugBOOK) console.log('0664 Message sent: ' + info.response);
+        if(debugBOOK) console.log('3664 Message sent: ' + info.response);
 
         transporter.close();
     })
@@ -221,11 +221,11 @@ function sendMail(session:any, res:NextApiResponse<any>,jData:any) {
     
   
     if(debugBOOK) {
-      if(session) console.log("0648 app.post SEND sendMail id="+sessionId+" session=#"+JSON.stringify(session.length));
-      else console.dir("0649 app.post SEND sendMail EMPTY txn");
+      if(session) console.log("3648 app.post SEND sendMail id="+sessionId+" session=#"+JSON.stringify(session.length));
+      else console.dir("3649 app.post SEND sendMail EMPTY txn");
     }
 
-    if(debugBOOK) console.log("0650 app.post SEND config("+JSON.stringify(jData)+")");
+    if(debugBOOK) console.log("3650 app.post SEND config("+JSON.stringify(jData)+")");
 
     var result="SERVER BOOKED";
     
@@ -240,15 +240,15 @@ function sendMail(session:any, res:NextApiResponse<any>,jData:any) {
 
             fbSendMail(session).then(()=>{console.log("0658 app.post SENT "+sessionId);  });
                 
-            console.log("0654 app.post SENT "+sessionId);  
+            console.log("3654 app.post SENT "+sessionId);  
 
         } else {
             result="NO SESSION ID";
-            console.log("0655 app.post SEND NO sessionId");
+            console.log("3655 app.post SEND NO sessionId");
         }        
     } else {
         result="NO EXISTING SESSION";
-        console.log("0657 app.post SEND NO EXISTING session for "+sessionId);
+        console.log("3657 app.post SEND NO EXISTING session for "+sessionId);
     }        
   
     return session;

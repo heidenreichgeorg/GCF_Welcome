@@ -35,7 +35,7 @@ function getClient() {
         })
     }
     else {
-        console.error("1001 EMAIL getClient no environment")
+        console.error("2101 EMAIL getClient no environment")
         return null;
     }
 
@@ -49,16 +49,16 @@ export async function fetchLatestEmail() {
 
     try {
 
-        console.log('1010 Connecting to STRATO IMAP server ['+process.env.txnMailer+']');
+        console.log('2110 Connecting to STRATO IMAP server ['+process.env.txnMailer+']');
 
         // Connect to imap.strato.de
         await client.connect();
-        console.log('1020 Connected to STRATO IMAP server.');
+        console.log('2120 Connected to STRATO IMAP server.');
 
         // Acquire a lock on the INBOX
         const lock = await client.getMailboxLock('INBOX');
         try {
-            console.log(`1030 MAILER Total messages in INBOX: ${client.mailbox.exists}`);
+            console.log(`2130 MAILER Total messages in INBOX: ${client.mailbox.exists}`);
 
             // Fetch the latest message if the inbox is not empty
             if (client.mailbox.exists > 0) {
@@ -68,25 +68,25 @@ export async function fetchLatestEmail() {
                 });
 
                 try {
-                    console.log('1040 Subject:', message.envelope.subject);
-                    console.log('1042 From:', message.envelope.from[0].address);
-                    console.log('1044 Date:', message.envelope.date);
+                    console.log('2140 Subject:', message.envelope.subject);
+                    console.log('2142 From:', message.envelope.from[0].address);
+                    console.log('2144 Date:', message.envelope.date);
 
                     // Parse the raw email source into readable text/HTML
                     const parsed = await simpleParser(message.source);
-                    console.log('1050 Text body preview:\n', parsed.text?.substring(0, 150));
+                    console.log('2150 Text body preview:\n', parsed.text?.substring(0, 150));
 
                     strResponse = parsed.text?.substring(0, MAINLENGTH)
                     try { 
                         jResponse=JSON.parse(strResponse);
 
-                        console.log('1052 main client ', jResponse.client);
-                        console.log('1054 main year ', jResponse.year);
-                        console.log('1056 main #txn ', jResponse.sheetCells ? jResponse.sheetCells.length : -1);
+                        console.log('2152 main client ', jResponse.client);
+                        console.log('2154 main year ', jResponse.year);
+                        console.log('2156 main #txn ', jResponse.sheetCells ? jResponse.sheetCells.length : -1);
 
-                    } catch(e) { console.error("1053 EMAIL txnMailer parsing eMail "+e.toString())}
+                    } catch(e) { console.error("2153 EMAIL txnMailer parsing eMail "+e.toString())}
 
-                } catch(e) { console.error("1051 EMAIL txnMailer "+e.toString())}
+                } catch(e) { console.error("2151 EMAIL txnMailer "+e.toString())}
 
             }
         } finally {
@@ -94,13 +94,13 @@ export async function fetchLatestEmail() {
             lock.release();
         }
     } catch (err) {
-        console.error('1055 IMAP Error:', err);
+        console.error('2155 IMAP Error:', err);
 
     } finally {
         // Close the connection cleanly
-        console.log('1060 IMAP CONNECTION CLOSING');
+        console.log('2160 IMAP CONNECTION CLOSING');
         await client.logout();
-        console.log('1070 IMAP CONNECTION CLOSED with response #'+strResponse.length);
+        console.log('2170 IMAP CONNECTION CLOSED with response #'+strResponse.length);
     }
 
     return strResponse;

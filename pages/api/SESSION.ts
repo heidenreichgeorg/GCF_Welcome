@@ -15,33 +15,34 @@ export default function handler(
   req: NextApiRequest,
   res: NextApiResponse<any>
 ) {
-  console.log("SESSION.handler "+JSON.stringify(req.query));
+  console.log("1000 SESSION.handler req.query="+JSON.stringify(req.query));
 
   let jConfig =  init(process.argv) as any; // GH20221003 need to init for each module
-  console.log("0000 SESSION.ts argv="+process.argv+"  jConfig="+JSON.stringify(jConfig));
+
+  console.log("1010 SESSION.ts argv="+process.argv+"  jConfig="+JSON.stringify(jConfig));
 
   if(req && req.query && req.socket) {       
       
       const { partner, client, year, auth } = req.query;
       const query:JSON = <JSON><unknown> { 'partner':partner, 'client':client, 'year':year, 'auth':auth  }
-      console.log("0004 SESSION.ts handler "+JSON.stringify(query)+" jConfig="+JSON.stringify(jConfig));
+      console.log("1012 SESSION.ts handler "+JSON.stringify(query)+" jConfig="+JSON.stringify(jConfig));
     
       // NO sign-in login authenticate
       if(auth==currentHash(""+client+(""+partner),year)) {
 
         // read from eMail
         signIn(null,query,req.socket.remoteAddress,res,startSessionJSON); 
-        if(debugSESSION) console.log("0006 good auth "+JSON.stringify(req.query));
+        if(debugSESSION) console.log("1014 good auth "+JSON.stringify(req.query));
 
       } else  {
 
-        if(debugSESSION) console.log("0005 no match "+JSON.stringify(query));
-        if(debugSESSION) console.log("0005 wrong auth "+JSON.stringify(req.query));
+        if(debugSESSION) console.log("1005 no match "+JSON.stringify(query));
+        if(debugSESSION) console.log("1005 wrong auth "+JSON.stringify(req.query));
 
-        res.json({ id: '0666', code : "NO VALID AUTH"})
+        res.json({ id: '1001', code : "NO VALID AUTH"})
       }
   }
-  else res.json({ id: '0123', code : "NO VALID QUERY"})
+  else res.json({ id: '1003', code : "NO VALID QUERY"})
 }
 
 

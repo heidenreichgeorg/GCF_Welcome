@@ -51,7 +51,7 @@ export function signIn(jConfig,query,remote,res,startSessionCB) {
                     fbDownload(jConfig,partner,client,year,startSessionCB,res); // avoid double response
                 }
                 else {
-                    console.log ( "0014 signIn GET EMAIL FOR COLD START ");
+                    console.log ( "0012 signIn GET EMAIL FOR COLD START ");
                     emDownload(jConfig,partner,client,year,startSessionCB,res); // avoid double response
                 }
                             
@@ -102,7 +102,7 @@ function processArgv(processArgv) {
     let root="";
     processArgv.forEach(function (val, index, array) {
         
-        console.log("0002 Starting server " + index + ': ' + val);
+        console.log("0004 Starting server " + index + ': ' + val);
         let attribute=val.split('=');
         if(index>1 && attribute && attribute.length>1) {
             
