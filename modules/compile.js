@@ -1457,7 +1457,8 @@ function sendBalance(balance) {
 
 
     // reverse or nor GH20221107
-    Object.keys(bHistory).map((hash,i) => {txns[i] = bHistory[hash]});
+    // Object.keys(bHistory).map((hash,i) => {txns[i] = bHistory[hash]});
+    // commented out because of bloat 20261223
     
     
     // transfer all fixed assets
