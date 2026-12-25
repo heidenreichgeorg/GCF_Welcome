@@ -58,7 +58,7 @@ $rootCert = New-SelfSignedCertificate -Subject 'CN=TestRootCA,O=TestRootCA,OU=Te
 New-SelfSignedCertificate -DnsName "localhost" -FriendlyName "MyCert" -CertStoreLocation "cert:\LocalMachine\My" -Signer $rootCert -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.1") -Provider "Microsoft Strong Cryptographic Provider" -HashAlgorithm "SHA256" -NotAfter (Get-Date).AddYears(10)
 
 3. We copy the thumbprint returned by the last command, or alternatively   ls cert:\LocalMachine\My
-(www.bexar.de)
+(www.bx.de)
 
 4. (If neccesary) We remove the last association ip/port/cert:
 netsh http delete sslcert ipport=0.0.0.0:3000

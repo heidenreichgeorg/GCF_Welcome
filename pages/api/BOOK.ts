@@ -14,8 +14,10 @@ import { createTransport  } from "nodemailer"
 
 import  { formatTXN  } from '../../modules/compile'
 import { currentHash, timeSymbol } from '../../modules/login'
-import  { init,localhost,setSession,signIn } from '../../modules/serverSession'
+import  { localhost,setSession,signIn } from '../../modules/serverSession'
 import  { symbolic } from '../../modules/writeModule'
+import { jMakeConnection } from "../../modules/txnMailer"
+import { D_History } from '@/modules/terms';
 
 
 
@@ -92,8 +94,10 @@ function bookTransaction(session:any, res:NextApiResponse<any>,jData:any) {
 
           if(debugBOOK) console.log("3612 app.post BOOK jTXN('"+(arrTransaction?JSON.stringify(arrTransaction.join(';')):"---")+"')");
 
-          // modifies session object and stores it under new sessionId          
+          // modifies session object and stores it under new sessionId    
           session = bookSheet(session,arrTransaction,currentHash(client,year));
+
+                    session[D_History]={} // GH20261225      
 
           console.log("3614 BOOK bookTransaction will send "+JSON.stringify(session));
           
@@ -166,17 +170,20 @@ function bookSheet(session:any,tBuffer:string[]|null,nextSessionId:String) {
 export async function fbSendMail(session: any) {
   
     
+    const jSMTPConnect = jMakeConnection("smtp.strato.de",465);
 
-    const jSMTPConnect = {
+    /*
+    const jSMTPConnect1 = {
       host: "smtp.strato.de",
       port: 465,
       secureConnection: true,
       ssl: true,
       auth: {
-        user: 'txnmailer@bexar.de',
+        user: process.env.txnPostbox,
         pass: process.env.txnMailer
       }  
     };
+    */
 
     // CREDENTIALS
     if(debugBOOK) console.log("3660 fbSendMail createTransport "+JSON.stringify(jSMTPConnect));
@@ -193,8 +200,8 @@ export async function fbSendMail(session: any) {
     }
     
     var mailOptions = {
-      from: '"TXNService" <webmaster@bexar.de>',
-      to: 'txnmailer@bexar.de',
+      from: process.env.txnSender,
+      to: process.env.txnPostbox,
       subject: session.id,
       text: JSON.stringify(session)+'\n \n \n'
     };

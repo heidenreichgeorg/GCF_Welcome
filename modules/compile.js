@@ -1457,8 +1457,8 @@ function sendBalance(balance) {
 
 
     // reverse or nor GH20221107
-    // Object.keys(bHistory).map((hash,i) => {txns[i] = bHistory[hash]});
-    // commented out because of bloat 20261223
+     Object.keys(bHistory).map((hash,i) => {txns[i] = bHistory[hash]});
+    // GH20261223 this is not bloat , but ot clogs the session object
     
     
     // transfer all fixed assets
