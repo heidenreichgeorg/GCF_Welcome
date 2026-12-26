@@ -30,19 +30,25 @@ export default function handler(
       // NO sign-in login authenticate
       if(auth==currentHash(""+client+(""+partner),year)) {
 
+
         // read from eMail
         signIn(null,query,req.socket.remoteAddress,res,startSessionJSON); 
         if(debugSESSION) console.log("1014 good auth "+JSON.stringify(req.query));
+        console.log("SESSION OK *******");
 
       } else  {
 
         if(debugSESSION) console.log("1005 no match "+JSON.stringify(query));
         if(debugSESSION) console.log("1005 wrong auth "+JSON.stringify(req.query));
+        console.log("SESSION FAILED *******");
 
         res.json({ id: '1001', code : "NO VALID AUTH"})
       }
   }
-  else res.json({ id: '1003', code : "NO VALID QUERY"})
+  else {
+    console.log("SESSION FAILED *******");
+    res.json({ id: '1003', code : "NO VALID QUERY"})
+  }
 }
 
 

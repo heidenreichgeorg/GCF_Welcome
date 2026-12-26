@@ -41,8 +41,13 @@ export default function handler(
 
       
       receiveEmails(query,res,jConfig);
+
+      console.log("EMAIL OK *******");
   }
-  else res.json({ id: '2001', code : "NO VALID QUERY"})
+  else {
+    console.log("EMAIL FAILED *******");
+    res.json({ id: '2001', code : "NO VALID QUERY"})
+  }
 }
 
 

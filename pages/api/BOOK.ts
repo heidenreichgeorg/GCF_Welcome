@@ -6,8 +6,8 @@
 
 
 
-
-const debugBOOK=true;
+// leaks credentials
+const debugBOOK=false;
 
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { createTransport  } from "nodemailer"
@@ -48,24 +48,27 @@ export default function handler(
         // GH20250112
         if(debugBOOK) console.log("3080 BOOK.handler "+JSON.stringify(query));
                
-
         // read from eMail
         signIn(null,query,req.socket.remoteAddress,res,bookTransaction); 
+        console.log("BOOK OK *******");
 
       }
       else {
         console.log("3065 BOOK.handler  NO VALID req.body");
+        console.log("BOOK FAILED *******");
         res.json({ id: '3065', code : "NO VALID req.body"});
       }
     }
     else {
       console.log("3063 BOOK.handler  NO VALID req.query");
+      console.log("BOOK FAILED *******");
       res.json({ id: '3063', code : "NO VALID req.query"});
     }
   
   }
   else {
     console.log("3061 BOOK.handler  NO VALID req");
+    console.log("BOOK FAILED *******");
     res.json({ id: '3061', code : "NO VALID req"});
   }
 }
@@ -92,16 +95,17 @@ function bookTransaction(session:any, res:NextApiResponse<any>,jData:any) {
         
         if(sessionId ) {
 
-          if(debugBOOK) console.log("3612 app.post BOOK jTXN('"+(arrTransaction?JSON.stringify(arrTransaction.join(';')):"---")+"')");
+           if(debugBOOK) console.log("3612 app.post BOOK jTXN('"+(arrTransaction?JSON.stringify(arrTransaction.join(';')):"---")+"')");
 
-          // modifies session object and stores it under new sessionId    
-          session = bookSheet(session,arrTransaction,currentHash(client,year));
+           // modifies session object and stores it under new sessionId    
+           session = bookSheet(session,arrTransaction,currentHash(client,year));
 
-                    session[D_History]={} // GH20261225      
+           if(session.generated) session.generated[D_History]=["bookTransaction"];
+           if(session.generated) session.generated={}; // GH20261226
 
-          console.log("3614 BOOK bookTransaction will send "+JSON.stringify(session));
+           console.log("3614 BOOK bookTransaction will send "+Object.keys(session).join(','))
           
-          fbSendMail(session).then(()=>{console.log("0658 app.post SENT "+sessionId);  });
+           fbSendMail(session).then(()=>{console.log("0658 app.post SENT "+sessionId);  });
                           
           
         } else {
@@ -221,7 +225,7 @@ export async function fbSendMail(session: any) {
 
 const nodemailer = require('nodemailer');
 
-
+/*
 function sendMail(session:any, res:NextApiResponse<any>,jData:any) {
   
     let sessionId = session.id; 
@@ -245,6 +249,8 @@ function sendMail(session:any, res:NextApiResponse<any>,jData:any) {
          
             let serverAddr = localhost();
 
+            if(session.generated) session.generated[D_History]=["sendMail"];
+
             fbSendMail(session).then(()=>{console.log("0658 app.post SENT "+sessionId);  });
                 
             console.log("3654 app.post SENT "+sessionId);  
@@ -260,4 +266,4 @@ function sendMail(session:any, res:NextApiResponse<any>,jData:any) {
   
     return session;
 }
-
+*/

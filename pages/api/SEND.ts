@@ -48,22 +48,26 @@ export default function handler(
 
         // read from file
         signIn(jConfig,query,req.socket.remoteAddress,res,sendFile); 
+        console.log("SEND OK *******");
 
       }
       else {
         console.log("0895 WRITE.handler  NO VALID req.body");
-        res.json({ id: '0123', code : "NO VALID req.body"});
+        console.log("SEND FAILED *******");
+        res.json({ id: '0895', code : "NO VALID req.body"});
       }
     }
     else {
       console.log("0897 WRITE.handler  NO VALID req.query");
-      res.json({ id: '0123', code : "NO VALID req.query"});
+      console.log("SEND FAILED *******");
+      res.json({ id: '0897', code : "NO VALID req.query"});
     }
   
   }
   else {
     console.log("0861 WRITE.handler  NO VALID req");
-    res.json({ id: '0123', code : "NO VALID req"});
+    console.log("SEND FAILED *******");
+    res.json({ id: '0861', code : "NO VALID req"});
   }
 }
 

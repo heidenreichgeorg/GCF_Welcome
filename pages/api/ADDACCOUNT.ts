@@ -33,23 +33,28 @@ export default function handler(
   if(req && req.query && req.socket) {       
 
 
-    let jConfig =  init(process.argv) as any; // GH20221003 need to init for each module
+     let jConfig =  init(process.argv) as any; // GH20221003 need to init for each module
 
 
-    jConfig.column=req.query.column; 
-    // trick to use jConfig as carrier from client req.query into jData input to the callback
-    // DOES NOT WORK REPEATEDLY
+     jConfig.column=req.query.column; 
+     // trick to use jConfig as carrier from client req.query into jData input to the callback
+     // DOES NOT WORK REPEATEDLY
     
-    partner = req.query.partner,
-    client =  req.query.client;
-    year = req.query.year;
-    const query = { "ext":"JSON", "client":client, "partner":partner, "year":year  }; // GH20250112
-    if(debugFlag) console.log("0001 ADDACCOUNT.handler "+JSON.stringify(query));
+     partner = req.query.partner,
+     client =  req.query.client;
+     year = req.query.year;
+     const query = { "ext":"JSON", "client":client, "partner":partner, "year":year  }; // GH20250112
+     if(debugFlag) console.log("0001 ADDACCOUNT.handler "+JSON.stringify(query));
 
-      // read from file
-      signIn(jConfig,query,req.socket.remoteAddress,res,downloadPlusAcct); 
+
+     // read from file
+     signIn(jConfig,query,req.socket.remoteAddress,res,downloadPlusAcct); 
+     console.log("ADDACCOUNT OK *******");
   }
-  else res.json({ id: '0123', code : "NO VALID QUERY"})
+  else {
+    console.log("ADDACCOUNT FAILED *******");
+    res.json({ id: '1701', code : "NO VALID QUERY"})
+  }
 }
 
 function downloadPlusAcct(session:any, res:NextApiResponse<any>, jData:any) {

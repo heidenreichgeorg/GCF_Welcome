@@ -86,6 +86,8 @@ export default function handler(
             // should not set a sesssion.id because id not known while async save2bucket is not finished       
 
             if(debugFlagUpload) console.dir("0822 app.post UPLOAD rendering QR code");
+            console.log("UPLOAD OK *******");
+
             res.write('<DIV class="attrRow"><H1>'+year+'&nbsp;'+client+'&nbsp;</H1>'
                 +'<DIV class="attrRow"><DIV class="FIELD C100"><A HREF="'+cmdLogin+'"><BUTTON class="largeKey">LOGIN</BUTTON></A></DIV></DIV>'
                 +'</DIV>'
@@ -93,10 +95,15 @@ export default function handler(
             res.end();
             
 
-        } else if(debugFlagUpload) console.log ( "0813 UPLOAD VOID client="+client+",year="+year+",time="+time+",addr="+remote+"  ---> "+computed);
+        } else {
+            if(debugFlagUpload) console.log ( "0813 UPLOAD VOID client="+client+",year="+year+",time="+time+",addr="+remote+"  ---> "+computed);
+            console.log("UPLOAD FAILED *******");
+        }
+
 
         return;
     } else {
+        console.log("UPLOAD FAILED *******");
         console.error ( "0809 UPLOAD EMPTY JSON "+JSON.stringify(Object.keys(rawData)) +" from addr="+remote);
 
     }

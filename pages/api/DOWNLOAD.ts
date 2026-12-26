@@ -28,16 +28,21 @@ export default function handler(
 
   if(req && req.query && req.socket) {       
   
-    partner = req.query.partner;
-    client =  req.query.client;
-    year = req.query.year;
-    const query:JSON = <JSON><unknown> { 'ext':'JSON', 'partner':partner, 'client':client, year:year  }
-    console.log("    DOWNLOAD.handler "+JSON.stringify(query));
+      partner = req.query.partner;
+      client =  req.query.client;
+      year = req.query.year;
+      const query:JSON = <JSON><unknown> { 'ext':'JSON', 'partner':partner, 'client':client, year:year  }
+      console.log("    DOWNLOAD.handler "+JSON.stringify(query));
+
 
       // read from eMail
       signIn(null,query,req.socket.remoteAddress,res,downloadJSON); 
+      console.log("DOWNLOAD OK *******");
   }
-  else res.json({ id: '0123', code : "NO VALID QUERY"})
+  else {
+      console.log("DOWNLOAD FAILED *******");
+      res.json({ id: '1501', code : "DOWNLOAD: NO VALID QUERY"})
+  }
 }
 
 
@@ -91,7 +96,7 @@ function downloadJSON(session:any, res:NextApiResponse<any>) {
 
     } else {
         
-        console.log("0615 app.post DOWNLOAD NO sessionId");
+        console.log("1615 app.post DOWNLOAD NO sessionId");
     }        
 }
 
