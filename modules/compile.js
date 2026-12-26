@@ -1458,7 +1458,8 @@ function sendBalance(balance) {
 
     // reverse or nor GH20221107
      Object.keys(bHistory).map((hash,i) => {txns[i] = bHistory[hash]});
-    // GH20261223 this is not bloat , but ot clogs the session object
+    // GH20261223 this is not bloat , but it clogs the session object
+    // needed by Status.js to display the txns in reverse order
     
     
     // transfer all fixed assets
