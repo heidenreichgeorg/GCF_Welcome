@@ -25,7 +25,7 @@ export default function handler(
   req: NextApiRequest,
   res: NextApiResponse<any>
 ) {
-  console.log("2000 EMAIL.handler "+JSON.stringify(req.query));
+  console.log("\n5000 EMAIL.handler "+JSON.stringify(req.query));
   sessionTime=timeSymbol();
   nextSessionId= strSymbol(sessionTime+client+year+sessionTime);
 
@@ -37,7 +37,7 @@ export default function handler(
       client =  req.query.client;
       year = req.query.year;
       const query:JSON = <JSON><unknown> { 'ext':'JSON', 'partner':partner, 'client':client, 'year':year  }
-      console.log("    2010 EMAIL.handler "+JSON.stringify(query));
+      console.log("    5010 EMAIL.handler "+JSON.stringify(query));
 
       
       receiveEmails(query,res,jConfig);
@@ -46,16 +46,16 @@ export default function handler(
   }
   else {
     console.log("EMAIL FAILED *******");
-    res.json({ id: '2001', code : "NO VALID QUERY"})
+    res.json({ id: '5001', code : "NO VALID QUERY"})
   }
 }
 
 
 async function receiveEmails(session:any, res:NextApiResponse<any>,jData:any) {
 
-    let strSession = await fetchLatestEmail();
+    let strSession = await fetchLatestEmail(session.client, session.year );
 
-    console.log("2200 EMAIL received #"+strSession.length);
+    console.log("5200 EMAIL received #"+strSession.length);
 
     res.send(strSession); // send the mail back to the caller
 

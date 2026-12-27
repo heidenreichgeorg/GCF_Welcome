@@ -1,3 +1,4 @@
+// write POST body to local main.json file
 
 import { networkInterfaces } from 'os';
 // Next.js API route support: https://nextjs.org/docs/api-routes/introduction
@@ -16,7 +17,7 @@ export default function handler(
     res: NextApiResponse<any>
   ) {
     let strTimeSymbol = timeSymbol();
-    console.log("\n\n0800 UPLOAD at "+strTimeSymbol);
+    console.log("\n\n9000 UPLOAD at "+strTimeSymbol);
 
     let jConfig =  init(process.argv) as any; // GH20221003 need to init for each module
 
@@ -28,10 +29,10 @@ export default function handler(
     //var signup = "NO SESSION";
 
     let remote = req.socket.remoteAddress;
-    console.log("0808 app.post UPLOAD from "+remote);
+    console.log("9004 app.post UPLOAD from "+remote);
 
     let rawData = req.body;
-    if(debugFlagUpload) console.dir("0810 app.post UPLOAD with "+rawData);
+    if(debugFlagUpload) console.dir("9010 app.post UPLOAD with "+rawData);
 
 
     if(rawData && rawData.client && rawData.year) {
@@ -49,12 +50,12 @@ export default function handler(
             rawData.id=computed;
             sessionId=computed;
         }
-        if(debugFlagUpload) console.dir("0812 app.post UPLOAD partner="+partner+"  client="+client+",year="+year+",time="+time+",r="+remote+"  ---> "+computed);
+        if(debugFlagUpload) console.dir("9012 app.post UPLOAD partner="+partner+"  client="+client+",year="+year+",time="+time+",r="+remote+"  ---> "+computed);
 
 
         if(sessionId!=null && computed!=null && year!=null && client!=null) {
             // save file on server, not on client and forward to LOGIN page
-            if(debugFlagUpload) console.dir("0814 app.post UPLOAD with function="+clientFunction+",partner="+partner+",client="+client+",year="+year+",time="+time+",r="+remote+"  ---> "+computed);
+            if(debugFlagUpload) console.dir("9014 app.post UPLOAD with function="+clientFunction+",partner="+partner+",client="+client+",year="+year+",time="+time+",r="+remote+"  ---> "+computed);
          
             let sessionData = rawData;
             sessionData.strTimeSymbol=strTimeSymbol;
@@ -78,14 +79,14 @@ export default function handler(
             // shortcut for OFFLINE start  
             // 20221207 DO NOT call sendDisplay              
             startSessionDisplay(sessionData,null); 
-            if(debugFlagUpload) console.dir("0820 app.post UPLOAD starts offline");
+            if(debugFlagUpload) console.dir("9020 app.post UPLOAD starts offline");
             
 
             
             let cmdLogin = "http://"+localhost().addr+":3000/Status?partner="+partner+"&client="+client+"&year="+year; // GH20250112
             // should not set a sesssion.id because id not known while async save2bucket is not finished       
 
-            if(debugFlagUpload) console.dir("0822 app.post UPLOAD rendering QR code");
+            if(debugFlagUpload) console.dir("9022 app.post UPLOAD rendering QR code");
             console.log("UPLOAD OK *******");
 
             res.write('<DIV class="attrRow"><H1>'+year+'&nbsp;'+client+'&nbsp;</H1>'
@@ -96,7 +97,7 @@ export default function handler(
             
 
         } else {
-            if(debugFlagUpload) console.log ( "0813 UPLOAD VOID client="+client+",year="+year+",time="+time+",addr="+remote+"  ---> "+computed);
+            if(debugFlagUpload) console.log ( "9013 UPLOAD VOID client="+client+",year="+year+",time="+time+",addr="+remote+"  ---> "+computed);
             console.log("UPLOAD FAILED *******");
         }
 
@@ -104,7 +105,7 @@ export default function handler(
         return;
     } else {
         console.log("UPLOAD FAILED *******");
-        console.error ( "0809 UPLOAD EMPTY JSON "+JSON.stringify(Object.keys(rawData)) +" from addr="+remote);
+        console.error ( "9009 UPLOAD EMPTY JSON "+JSON.stringify(Object.keys(rawData)) +" from addr="+remote);
 
     }
     // send back sessionId to client browser or file

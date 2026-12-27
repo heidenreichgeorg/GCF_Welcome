@@ -14,7 +14,7 @@ import { createTransport  } from "nodemailer"
 
 import  { formatTXN  } from '../../modules/compile'
 import { currentHash, timeSymbol } from '../../modules/login'
-import  { localhost,setSession,signIn } from '../../modules/serverSession'
+import  { setSession,signIn } from '../../modules/serverSession'
 import  { symbolic } from '../../modules/writeModule'
 import { jMakeConnection } from "../../modules/txnMailer"
 import { D_History } from '@/modules/terms';
@@ -33,10 +33,11 @@ export default function handler(
   req: NextApiRequest,
   res: NextApiResponse<any>
 ) {
+  if(debugBOOK) console.log("\n3000 BOOK.handler");
   if(req) {
 
     if(req.query) {       
-      if(debugBOOK) console.log("3040 BOOK.handler query="+JSON.stringify(req.query));
+      if(debugBOOK) console.log("\n3040 BOOK.handler query="+JSON.stringify(req.query));
 
           
       if(req.body) {       
@@ -206,7 +207,7 @@ export async function fbSendMail(session: any) {
     var mailOptions = {
       from: process.env.txnSender,
       to: process.env.txnPostbox,
-      subject: session.id,
+      subject: session.year,
       text: JSON.stringify(session)+'\n \n \n'
     };
     

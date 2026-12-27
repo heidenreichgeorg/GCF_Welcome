@@ -25,7 +25,7 @@ export default function handler(
   req: NextApiRequest,
   res: NextApiResponse<any>
 ) {
-  if(debugFlag) console.log("ADDACCOUNT.handler "+JSON.stringify(req.query));
+  if(debugFlag) console.log("\n2000 ADDACCOUNT.handler "+JSON.stringify(req.query));
   sessionTime=timeSymbol();
   nextSessionId= strSymbol(sessionTime+client+year+sessionTime);
 
@@ -44,7 +44,7 @@ export default function handler(
      client =  req.query.client;
      year = req.query.year;
      const query = { "ext":"JSON", "client":client, "partner":partner, "year":year  }; // GH20250112
-     if(debugFlag) console.log("0001 ADDACCOUNT.handler "+JSON.stringify(query));
+     if(debugFlag) console.log("2010 ADDACCOUNT.handler "+JSON.stringify(query));
 
 
      // read from file
@@ -53,52 +53,52 @@ export default function handler(
   }
   else {
     console.log("ADDACCOUNT FAILED *******");
-    res.json({ id: '1701', code : "NO VALID QUERY"})
+    res.json({ id: '2001', code : "NO VALID QUERY"})
   }
 }
 
 function downloadPlusAcct(session:any, res:NextApiResponse<any>, jData:any) {
   
-    if(debugFlag) console.log("1700 app.post ADDACCOUNT");
+    if(debugFlag) console.log("2100 app.post ADDACCOUNT");
     if(session) {
         let sessionId = session.id; 
         if(sessionId && jData.column) {
         
             let iColumn = parseInt(jData.column);
-            console.log("1710 GET ADDACCOUNT ("+JSON.stringify(jData)+") INTO "+iColumn+" FOR "+session.id);
+            console.log("2110 GET ADDACCOUNT ("+JSON.stringify(jData)+") INTO "+iColumn+" FOR "+session.id);
     
 
             // 20230816
             if(iColumn>J_ACCT && session.sheetCells) {
-                if(debugFlag) console.log("1720 /ADDACCOUNT map addAccount"); 
+                if(debugFlag) console.log("2120 /ADDACCOUNT map addAccount"); 
                 let sheetCells = session.sheetCells.map((row:any,line:number)=>( addAccount(row,line,iColumn)));
                 session.sheetCells = sheetCells;
-            } else console.log("1721 /ADDACCOUNT no columns"); 
+            } else console.log("2121 /ADDACCOUNT no columns"); 
 
 
             if(session.sheetName) {
                 let client = session.client;
                 let year = session.year;
                 let sheetName = session.sheetName;
-                if(debugFlag) console.log("1730 /ADDACCOUNT sheetName="+sheetName); 
+                if(debugFlag) console.log("2130 /ADDACCOUNT sheetName="+sheetName); 
                 if(client && year) {
 
-                    console.log("1740 GET /ADDACCOUNT "+sheetName+ " for ("+client+","+year+")");
+                    console.log("2140 GET /ADDACCOUNT "+sheetName+ " for ("+client+","+year+")");
                     session.serverFile = jData.root + "NACT" + session.year + timeSymbol() + ".json"
                     writeFile(session);
 
                     try {
-                        if(debugFlag) console.log("1760 GET /ADDACCOUNT JSON "+JSON.stringify(session.serverFile));
+                        if(debugFlag) console.log("2160 GET /ADDACCOUNT JSON "+JSON.stringify(session.serverFile));
 
                         // check file and send response to client
                         sendFile(session, res);
                         
                     } catch(e) { console.dir("ADDACCOUNT.ts sendFile "+e)}
                     return;
-                } else console.log("1741 GET /ADDACCOUNT NO CLIENT NO YEAR"+JSON.stringify(Object.keys(session)));
-            } else console.log("1743 GET /ADDACCOUNT NO SHEETNAME IN SESSION"+JSON.stringify(Object.keys(session)));
-        } else console.log("1745 GET /ADDACCOUNT NO sessionId");
-    } else { console.log("1715 app.post ADDACCOUNT NO session"); }        
+                } else console.log("2141 GET /ADDACCOUNT NO CLIENT NO YEAR"+JSON.stringify(Object.keys(session)));
+            } else console.log("2143 GET /ADDACCOUNT NO SHEETNAME IN SESSION"+JSON.stringify(Object.keys(session)));
+        } else console.log("2145 GET /ADDACCOUNT NO sessionId");
+    } else { console.log("2115 app.post ADDACCOUNT NO session"); }        
 }
 
 

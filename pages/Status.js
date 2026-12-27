@@ -244,9 +244,13 @@ export default function Status() {
         
         sessionStorage.setItem(SX_SESSION,session.sessionId);
 
-        sendFile2Mail({'partner':session.partner,'client':session.client,'year':session.year},session)
+        const signature = {'partner':session.partner,'client':session.client,'year':session.year};
 
-        //if(debug) console.log("0900 send Mail with sessionId="+window.sessionStorage.getKey("sessionId"));
+        if(debug) console.log("0900 sendFile2Mail with sessionId="+window.sessionStorage.getItem(SX_SESSION));
+        if(debug) console.log("0900 sendFile2Mail with signature="+JSON.stringify(signature));
+
+        sendFile2Mail(signature,session)
+
     }
 
 

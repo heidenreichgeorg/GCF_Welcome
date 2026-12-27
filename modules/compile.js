@@ -52,7 +52,7 @@ const Compiler = require('./compile.js' );
 
 
 //const Money = require('./money'); // currency representation 20261101
-import { bigAssetValueChange, bigAssetValueIndex, bigEUMoney, sCents2EU }  from '../modules/money';
+import { bigAssetValueChange, bigAssetValueIndex, bigEUMoney, sCents2EU }  from './money';
 import { X_ASS_RECEIV, X_JOINTLOSS }  from '../modules/terms';
 
 const HTMLSPACE=" "; 

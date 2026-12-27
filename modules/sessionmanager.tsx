@@ -67,14 +67,15 @@ export function SessionProvider({ children,  default_value, onLoading, onError }
 
     
     let strSearch = router.asPath.split('?')[1];
-    console.log("\n7001 SessionProvider "+stringify(router.query)+"  host="+REACT_APP_API_HOST+"  query="+strSearch+" argv="+process.argv);
+    console.log("\n7000 SessionProvider "+stringify(router.query)+"  host="+REACT_APP_API_HOST+"  query="+strSearch+" argv="+process.argv);
 
 
     useEffect(() => {      
 
         setStatus('loading')
-        let browserItem = sessionStorage.getItem(SX_SESSION);
-       
+            let browserItem = sessionStorage.getItem(SX_SESSION);
+            if(browserItem) console.log("7002 sessionStorage.getItem SX_SESSION="+Object.keys(browserItem).join(','));
+            else console.log("7002 sessionStorage.getItem NO SX_SESSION");
 
             // PUT REAL IP ADDR or DNS NAME OF BACKEND INTO .env file
             fetch(`${REACT_APP_API_HOST}/SESSION?${strSearch}`,  

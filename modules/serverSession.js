@@ -88,25 +88,17 @@ export function startSessionJSON(session,res) {
 }
 
 
-export function init(/*app,*/ argv) {
 
-    console.log("     init("+JSON.stringify(argv)+")");
-   
-    return processArgv(argv);
-}
-
-
-
-function processArgv(processArgv) {
+export function init(processArgv) {
     let bucket="";
     let root="";
     processArgv.forEach(function (val, index, array) {
         
-        console.log("0004 Starting server " + index + ': ' + val);
+        console.log("0004 init() Parameter " + index + ': ' + val);
         let attribute=val.split('=');
         if(index>1 && attribute && attribute.length>1) {
             
-            console.log("0006 Attribute " + index + ': ' + val);
+            console.log("0006 init() Attribute " + index + ': ' + val);
             if(attribute[0].toLowerCase()==='root') {
                 let rawRoot=attribute[1];
                 if(rawRoot.slice(-1)==='/' || rawRoot.slice(-1)==='\\') {
@@ -114,16 +106,18 @@ function processArgv(processArgv) {
                 } else {
                     root=rawRoot+'/';
                 }
-                console.log("0008A Starting server SET ROOT TO " + root);
-            }        
+                console.log("0008A init() root=" + root);
+            }
+
             else if(attribute[0].toLowerCase()==='bucket') {
                 bucket = attribute[1]; // bucket configuration file under root
-                console.log("0008B Starting server SET FIREBASE BUCKET " + bucket);
+                console.log("0008B init() (journal storage) bucket=" + bucket);
             }        
+
             else if(attribute[0].toLowerCase()==='auto') {
                 let autoSec = parseInt(attribute[1]); // auto save time-interval
                 let autoSave = autoSec * 1000;
-                console.log("0008C Starting server SET autoSave " + autoSec+ " [sec.]");
+                console.log("0008C init() (autosave time Interval) auto=" + autoSec+ " [sec.]");
             }        
         }
     });
