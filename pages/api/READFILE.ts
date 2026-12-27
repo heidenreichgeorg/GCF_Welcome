@@ -123,7 +123,7 @@ function sendMail(session:any, res:NextApiResponse<any>,jData:any) {
     
   
     if(debugFlag) {
-      if(session) console.log("6648 app.post SEND sendMail id="+sessionId+" session=#"+JSON.stringify(session.length));
+      if(session) console.log("6648 app.post SEND sendMail id="+sessionId+" session=#"+JSON.stringify(session).length);
       else console.dir("6649 app.post SEND sendMail EMPTY txn");
     }
 

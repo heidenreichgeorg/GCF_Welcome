@@ -71,7 +71,7 @@ export function signIn(jConfig,query,remote,res,startSessionCB) {
 
 export function startSessionJSON(session,res) {
 
-    if(debugFlag) console.log("0024 startSessionJSON="+JSON.stringify(Object.keys(session))); 
+    if(debugFlag) console.log("0024 startSessionJSON=["+Object.keys(session).map((key,i)=>(JSON.stringify(session[key]).substring(0,40))).join("][")+"]"); 
 
     let newSession = createSession(session,res);
 
@@ -80,6 +80,9 @@ export function startSessionJSON(session,res) {
     // 20221207
     if(res) {
         if(debugFlag) console.log("0026 startSessionJSON("+newSession.client+","+newSession.year+")");         
+
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'application/json');
         res.setHeader("Access-Control-Allow-Origin", "*");
         res.setHeader("Access-Control-Allow-Headers","Origin, X-Requested-With, Content-Type, Accept, Authorization");
         res.json(session);
@@ -191,6 +194,43 @@ export function createSession(session) {
     return result;
 }
 
+
+export function makeSession(strBody,partner,client,year,txnPattern) {
+
+      let session = {}
+
+      try {
+        // build session object
+          session = JSON.parse(strBody);
+      } catch(err) {
+        console.err("0031 cannot parse string to session JSON "+strBody)
+      }
+        
+      // GH202501
+      session.partner = partner;
+      session.client = client;
+      session.year = year;
+
+      let time = timeSymbol();
+      session.id = strSymbol(time+client+year+time);
+
+
+      // GH202311
+      // in case entity/CLIENT/YEAR/txnPattern.txt JSON file exists
+      // session.txnPattern will be overwritten with that file
+      if(txnPattern) {
+        try {
+          // GH20231127 using jConfig, add local txnPattern data
+          session.txnPattern = JSON.parse(txnPattern);
+          if(debugFlag) console.log("0050 plainFileIO.makeSession set txnPattern keys="+JSON.stringify(Object.keys(session)));
+        } catch(err) {
+          console.error("0053 plainFileIO.makeSession txnPattern="+txnPattern+" ERR "+err.toString());
+        }
+      }
+      else if(debugFlag) console.log("0058 plainFileIO.makeSession by reading these keys="+JSON.stringify(Object.keys(session)));
+
+      return session;
+}
 
 
 // FIND most recent SESSION in list of known sessions

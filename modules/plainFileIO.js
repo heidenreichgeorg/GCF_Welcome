@@ -10,7 +10,7 @@ const debugFile=true;
 
 const MAIN = "main.json";
 
-import { Slash } from './serverSession'
+import { makeSession, Slash } from './serverSession'
 
 // import { fetchLatestEmail } from './txnMailer' // causes isses with CommonJS
 // const mailer = require('./txnMailer');
@@ -51,37 +51,6 @@ function getFileContents(fileName) {
 
 // ONLY FOR BROWSERS gsutil cors set cors.json gs://bookingpapages-a0a7c -
 
-function makeSession(strBody,partner,client,year,txnPattern) {
-
-      let session = {}
-
-      try {
-        // build session object
-          session = JSON.parse(strBody);
-      } catch(err) {}
-        
-      // GH202501
-      session.partner = partner;
-      session.client = client;
-      session.year = year;
-
-      // GH202311
-      // in case entity/CLIENT/YEAR/txnPattern.txt JSON file exists
-      // session.txnPattern will be overwritten with that file
-      if(txnPattern) {
-        try {
-          // GH20231127 using jConfig, add local txnPattern data
-          session.txnPattern = JSON.parse(txnPattern);
-          if(debugFile) console.log("0050 plainFileIO.makeSession set txnPattern keys="+JSON.stringify(Object.keys(session)));
-        } catch(err) {
-          console.error("0053 plainFileIO.makeSession txnPattern="+txnPattern+" ERR "+err.toString());
-        }
-      }
-      else if(debugFile) console.log("0058 plainFileIO.makeSession by reading these keys="+JSON.stringify(Object.keys(session)));
-
-      return session;
-}
-
 
 export async function bucketDownload(jConfig,partner,client,year,jData,startSessionCB,callRes) {
 
@@ -115,7 +84,7 @@ export async function bucketDownload(jConfig,partner,client,year,jData,startSess
 
                 if(debugFile) console.log("0044 plainFileIO.bucketDownload plain local file read "+dataFilePath+" CALLED");
                 // GH20250714
-                // console.log("0046 plainFileIO.bucketDownload plain  file read "+strBody);
+                console.log("0046 plainFileIO.bucketDownload plain  file read #"+strBody.length);
 
                 session = makeSession(strBody,partner,client,year,null)
 

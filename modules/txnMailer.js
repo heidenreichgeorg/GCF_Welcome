@@ -72,31 +72,6 @@ export async function fetchLatestEmail(sessionClient,sessionYear) {
             if (imap.mailbox.exists > 0) {
 
 
-/*
-                        var email = [];
-                        imap.once('ready', function() {
-                        openInbox(function(err, box) {
-                        if (err) throw err;
-                        imap.search([[ 'HEADER', 'SUBJECT', 'ABCDEFG'] ], function(err, results) {
-                            if (err) throw err;
-                        var f = imap.seq.fetch(results, {
-                            bodies: 'HEADER.FIELDS (FROM SUBJECT DATE)',
-                        });
-                        f.on('message', function(msg, seqno) {
-                            var prefix = '(#' + seqno + ') ';
-                            msg.on('body', function(stream, info) {
-                            var buffer = '';
-                            stream.on('data', function(chunk) {
-                                buffer += chunk.toString('utf8'); 
-                            });
-                            stream.once('end', function() {
-                                email.push(prefix + inspect(Imap.parseHeader(buffer)));
-                            });
-                            });
-                        });
-*/
-
-
                 let seq = imap.mailbox.exists;
                 var message=null;
                 while(seq>0) {
@@ -104,8 +79,17 @@ export async function fetchLatestEmail(sessionClient,sessionYear) {
                         envelope: true,
                         source: true // Raw email content for mailparser
                     });
-                    if(message.envelope.subject==="2025") seq=0;
-                    else seq--;
+                    seq--;
+
+                    if(message) { 
+                        console.log('2132 fetchLatestEmail('+seq+') Subject:', message.envelope.subject);
+                        console.log('2134 fetchLatestEmail('+seq+') From:', message.envelope.from[0].address);
+                        console.log('2136 fetchLatestEmail('+seq+') Date:', message.envelope.date);
+                    }
+                    if(message.envelope.subject===sessionYear) {
+                        console.log('2138 fetchLatestEmail() Subject matches'+sessionYear);
+                        seq=0;
+                    } 
                 } 
 
                 try {
