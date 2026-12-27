@@ -106,7 +106,7 @@ function bookTransaction(session:any, res:NextApiResponse<any>,jData:any) {
 
            console.log("3614 BOOK bookTransaction will send "+Object.keys(session).join(','))
           
-           fbSendMail(session).then(()=>{console.log("0658 app.post SENT "+sessionId);  });
+           fbSendMail(session).then(()=>{console.log("3658 app.post SENT "+sessionId);  });
                           
           
         } else {
@@ -224,47 +224,3 @@ export async function fbSendMail(session: any) {
 }
 
 
-const nodemailer = require('nodemailer');
-
-/*
-function sendMail(session:any, res:NextApiResponse<any>,jData:any) {
-  
-    let sessionId = session.id; 
-    
-  
-    if(debugBOOK) {
-      if(session) console.log("3648 app.post SEND sendMail id="+sessionId+" session=#"+JSON.stringify(session.length));
-      else console.dir("3649 app.post SEND sendMail EMPTY txn");
-    }
-
-    if(debugBOOK) console.log("3650 app.post SEND config("+JSON.stringify(jData)+")");
-
-    var result="SERVER BOOKED";
-    
-    let client = session.client;
-    let year   = session.year;
-    
-    if(client && year) {
-        
-        if(sessionId ) {
-         
-            let serverAddr = localhost();
-
-            if(session.generated) session.generated[D_History]=["sendMail"];
-
-            fbSendMail(session).then(()=>{console.log("0658 app.post SENT "+sessionId);  });
-                
-            console.log("3654 app.post SENT "+sessionId);  
-
-        } else {
-            result="NO SESSION ID";
-            console.log("3655 app.post SEND NO sessionId");
-        }        
-    } else {
-        result="NO EXISTING SESSION";
-        console.log("3657 app.post SEND NO EXISTING session for "+sessionId);
-    }        
-  
-    return session;
-}
-*/

@@ -12,6 +12,7 @@ const debugFlag=true;
 
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { fbSendMail } from './BOOK'
+import { D_History } from "../../modules/terms"
 import  { init, signIn, startSessionJSON } from '../../modules/serverSession'
 import { bucketDownload } from '../../modules/plainFileIO'
 
@@ -46,9 +47,13 @@ export default function handler(
         if(debugFlag) console.log("6094 READFILE.handler "+JSON.stringify(query));
 
         // read from file
-        signIn(jConfig,query,req.socket.remoteAddress,res,readFile); 
+        // GH20261227 with proper config object, signIn() gets latest session from file 
+        const jConfig={  'root':process.env.localPath,  'bucket':process.env.localFile}
+        signIn(jConfig,query,req.socket.remoteAddress,res,sendMail); 
         console.log("READFILE OK *******");
 
+
+        
       }
       else {
         console.log("6095 READFILE.handler  NO VALID req.body");
@@ -73,8 +78,8 @@ export default function handler(
 
 
 
-
-function readFile(session:any, res:NextApiResponse<any>,jData:any) {
+/*
+function readFileJSONLOCAL(session:any, res:NextApiResponse<any>,jData:any) {
 
     if(session) {
       let sessionId = session.id; 
@@ -95,7 +100,7 @@ function readFile(session:any, res:NextApiResponse<any>,jData:any) {
 
             if(debugFlag) console.log("6052 READFILE client="+client+" partner="+partner+" year="+year);
 
-            bucketDownload(null,partner,client,year,jData,startSessionJSON,res) 
+            bucketDownload(null,partner,client,year,jData,sendMail,res) 
             console.log("READFILE OK ************");
 
       } else {
@@ -106,6 +111,50 @@ function readFile(session:any, res:NextApiResponse<any>,jData:any) {
     }        
   
     return session;
+}
+*/
+
+//const nodemailer = require('nodemailer');
+
+
+function sendMail(session:any, res:NextApiResponse<any>,jData:any) {
+  
+    let sessionId = session.id; 
+    
+  
+    if(debugFlag) {
+      if(session) console.log("6648 app.post SEND sendMail id="+sessionId+" session=#"+JSON.stringify(session.length));
+      else console.dir("6649 app.post SEND sendMail EMPTY txn");
+    }
+
+    if(debugFlag) console.log("6650 app.post SEND config("+JSON.stringify(jData)+")");
+
+    var result="SERVER BOOKED";
+    
+    let client = session.client;
+    let year   = session.year;
+    
+    if(client && year) {
+        
+        if(sessionId ) {
+         
+
+            if(session.generated) session.generated[D_History]=["READFILE"];
+
+            fbSendMail(session).then(()=>{console.log("6658 app.post SENT "+sessionId);  });
+                
+            console.log("6654 app.post SENT "+sessionId);  
+
+        } else {
+            result="NO SESSION ID";
+            console.log("6655 app.post SEND NO sessionId");
+        }        
+    } else {
+        result="NO EXISTING SESSION";
+        console.log("6657 app.post SEND NO EXISTING session for "+sessionId);
+    }        
+  
+    res.json(session);
 }
 
 

@@ -16,7 +16,6 @@ import { Slash } from './serverSession'
 // const mailer = require('./txnMailer');
 
 const https = require('https');
-const bpStorage=null;
 
 
 import { REACT_APP_API_HOST } from '../modules/sessionmanager';
@@ -25,8 +24,8 @@ import { REACT_APP_API_HOST } from '../modules/sessionmanager';
 const sessionKeys = ["partner","client","year","remote","time","sheetCells","sheetName","id","creditorsT","sheetFile","sessionId","generated","ext","clientFunction","strTimeSymbol","fireBase"]
 
 
-export function compute1(accessMethod,filebaseConfig,partner,client,year,jData,startSessionCB,res) { 
-    let url = accessMethod(bpStorage,partner,client,year,jData,startSessionCB,res);
+export function compute1(accessMethod,accessConfig,partner,client,year,jData,startSessionCB,res) { 
+    let url = accessMethod(accessConfig,partner,client,year,jData,startSessionCB,res);
     if(jData) {
       jData.firebase = url;    
     }
@@ -84,7 +83,7 @@ function makeSession(strBody,partner,client,year,txnPattern) {
 }
 
 
-export async function bucketDownload(bpStorage,partner,client,year,jData,startSessionCB,callRes) {
+export async function bucketDownload(jConfig,partner,client,year,jData,startSessionCB,callRes) {
 
     if(debugFile) console.log('0038 plainFileIO.bucketDownload jData '+JSON.stringify(jData))
         let sClient = client.replace('.','_');
@@ -93,31 +92,18 @@ export async function bucketDownload(bpStorage,partner,client,year,jData,startSe
         iYear = parseInt(year);
     } catch(e) {}
 
-    if (process && process.env) {
+    if (jConfig && jConfig.root && jConfig.bucket) {
       
       let slash = Slash; 
       if(process.env.slash) slash = process.env.slash;
-
-        if(process.env.localPath) {
 
 
             // read from NEXTCLOUD Documents from localPath folder
             let localPath = process.env.localPath;
 
-            
-            let txnFileName = process.env.localPath+client+"/"+year+"/txnPattern.txt";
-            let txnPattern = null;
-            try { txnPattern = await getFileContents(txnFileName);
-            } catch(e) {}
-
-
-            if(debugFile>1) console.log('0040 plainFileIO.bucketDownload read '+txnFileName+' --> '+txnPattern)
-
-
-
             // GH20250212 read local main.json from a file
-            const dataFilePath = localPath+client+slash+year+slash+MAIN;
-            if(debugFile>1) console.log('0042 plainFileIO.bucketDownload read root/entity/client/year/txnPattern.txt; '+txnPattern)
+            const dataFilePath = jConfig.root+client+slash+year+slash+jConfig.bucket;
+            if(debugFile) console.log('0042 plainFileIO.bucketDownload read from file '+dataFilePath)
 
             try {
 
@@ -127,11 +113,11 @@ export async function bucketDownload(bpStorage,partner,client,year,jData,startSe
                 //Read data from the JSON file
                 let strBody = await fs.promises.readFile(dataFilePath,  'utf8');
 
-                if(debugFile) console.log("0044 plainFileIO.bucketDownload plain local file read "+dataFilePath+" DONE");
+                if(debugFile) console.log("0044 plainFileIO.bucketDownload plain local file read "+dataFilePath+" CALLED");
                 // GH20250714
                 // console.log("0046 plainFileIO.bucketDownload plain  file read "+strBody);
 
-                session = makeSession(strBody,partner,client,year,txnPattern)
+                session = makeSession(strBody,partner,client,year,null)
 
                 if(debugFile) console.dir("0046 plainFileIO.bucketDownload session #"+JSON.stringify(session).length);
 
@@ -145,10 +131,11 @@ export async function bucketDownload(bpStorage,partner,client,year,jData,startSe
                 return null;
             } catch(e) {
 
-              console.error("0043 plainFileIO.bucketDownload plain local file "+dataFilePath+" read FAILED");
-            }
-        }
-      }    
+              console.error("0043 plainFileIO.bucketDownload plain local file "+dataFilePath+" read FAILED "+e.toString());
+            
+         }
+      }  else  console.error("0041 plainFileIO.bucketDownload NO jConfig as 1st parameter");
+
       return null; // synch caller gets null value
 }
 
@@ -321,11 +308,12 @@ export async function bucketUpload(bpStorage,partner,client,year,jData,startSess
 
 
 
-export function loadFBConfig(dir,config) {
+export function loadFBConfig(dir,sConfigFileName) {
+  // either read local file with configuration (Docker, Firebase) or set from env.local
     var fbConfig=null;
-    if(dir && dir.length>0 && config && config.length>0) {
+    if(dir && dir.length>0 && sConfigFileName && sConfigFileName.length>0) {
         
-        let fileName = dir+config+".json";
+        let fileName = dir+sConfigFileName+".json";
         // mount volume in docker-compose.yml
         //     volumes:      
         //      - sec:/usr/sec 
@@ -342,19 +330,13 @@ export function loadFBConfig(dir,config) {
                 } catch(err) { console.dir("0055 FAILED PARSING CONFIG "+fileName); }
               } else console.error("0057 READ SEC FILE  - EMPTY");
           } catch(err) { console.error("0055 FAILED READING CONFIG "+fileName); }
-           if(!fbConfig) console.error("0059 loadFBConfig CWD="+process.cwd()+" ROOT="+dir+" NO/INVALID CONFIG FILE "+fileName);
+          if(!fbConfig) console.error("0059 loadFBConfig CWD="+process.cwd()+" ROOT="+dir+" NO/INVALID CONFIG FILE "+fileName);
        
     } else {
-      console.error("0051 loadFBConfig NO CONFIG ");
+      console.error("0051 loadFBConfig NO sConfigFileName ");
       fbConfig={
-        'projectId':process.env.projectId,
-        'authDomain':process.env.authDomain,
-        'storageBucket':process.env.storageBucket,
-        'apiKey':process.env.apiKey,
-        'appId':process.env.appId,
-        'messagingSenderId':process.env.messagingSenderId,
-        'usermail':process.env.usermail,
-        'userpassword':process.env.userpassword
+        'root':process.env.localPath,
+        'bucket':process.env.localFile
       }
       if(debugFile) console.log("0052 READ SET fbConfig from env(.local)");              
     }
@@ -366,9 +348,15 @@ export function loadFBConfig(dir,config) {
 export function fbDownload(jConfig,partner,client,year,callBack,res) {
     if(jConfig) {
         if(debugFile) console.log("0016 plainFileIO.fbDownload with jConfig="+JSON.stringify(jConfig))
-        // FILEBASE
-        const fbConfig = loadFBConfig(jConfig.root,jConfig.bucket);
-        if(fbConfig) {        
+        
+
+        // FILEBASE from local configuration file 
+        // GH20261227 const fbConfig = loadFBConfig(jConfig.root,jConfig.bucket);
+        const fbConfig = jConfig;
+        // SKIP reading local configuration file
+
+
+        if(fbConfig.root && fbConfig.bucket) {        
             if(debugFile) console.log("0016 plainFileIO.fbDownload FILEBASE CONFIG fbConfig="+JSON.stringify(fbConfig))
 
 
@@ -381,9 +369,9 @@ export function fbDownload(jConfig,partner,client,year,callBack,res) {
         }
     } else {
       let fbConfig={
-
+          root:"//home", bucket:"file" 
       }
-      if(debugFile) console.log("0031 server.fbDownload NO jConfig FROM SERVER")
+      if(debugFile) console.log("0031 plainFileIO.fbDownload NO jConfig from caller")
     }
     
     return null;
