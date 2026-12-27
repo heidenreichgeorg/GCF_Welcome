@@ -162,18 +162,18 @@ export async function emailDownload(bpStorage,partner,client,year,jData,startSes
             try {
 
 
-                let session = {'partner':partner,'client':client,'year':year};
+                let signature = {'partner':partner,'client':client,'year':year};
 
-                if(debugFile) console.log("0092 plainFileIO.emailDownload session= "+JSON.stringify(session));
+                if(debugFile) console.log("0092 plainFileIO.emailDownload for "+JSON.stringify(signature));
 
 
-                let strBody = await handleEmails(session);
+                let strBody = await handleEmails(signature);
 
                 if(debugFile) console.log("0094 plainFileIO.emailDownload received email= #"+strBody.length+" DONE");
 
-                session = makeSession(strBody,partner,client,year,null)
+                let session = makeSession(strBody,partner,client,year,null)
 
-                if(debugFile) console.dir("0096 plainFileIO.emailDownload session #"+JSON.stringify(session).length);
+                if(debugFile) console.dir("0096 plainFileIO.emailDownload session "+JSON.stringify(session).substring(0,40));
 
                 // AVOID double HEADERS 
                 startSessionCB(session,callRes,jData); 
@@ -208,7 +208,7 @@ export async function handleEmails(session) {
                             ,'Access-Control-Allow-Headers':'Origin, X-Requested-With, Content-Type, Accept,withCredentials' // GH20230226
                             ,'mode':'cors'
                         },
-                body: JSON.stringify(session)
+                body:  JSON.stringify(session)
         };
         if(debugFile) console.log("1302 handleEmails EMAIL REQUEST "+JSON.stringify(requestOptions));
 
@@ -220,8 +220,9 @@ export async function handleEmails(session) {
 
         // server-side fetch needs an absolute URL
         let LOCALHOST = "127.0.0.1:3000"
-
         jResponse = await fetch(`http://${LOCALHOST}${REACT_APP_API_HOST}/EMAIL?${strParam}`, requestOptions)
+        // GH20261227
+        //jResponse = await fetch(`${REACT_APP_API_HOST}/EMAIL?${strParam}`, requestOptions)
             .then(res => res.json())
             .then(jData => { 
 

@@ -33,13 +33,13 @@ export default function handler(
 
         // read from eMail
         signIn(null,query,req.socket.remoteAddress,res,startSessionJSON); 
-        if(debugSESSION) console.log("8014 good auth "+JSON.stringify(req.query));
+        if(debugSESSION) console.log("8014 good authentication "+JSON.stringify(req.query));
         console.log("SESSION OK *******");
 
       } else  {
 
         if(debugSESSION) console.log("8005 no match "+JSON.stringify(query));
-        if(debugSESSION) console.log("8005 wrong auth "+JSON.stringify(req.query));
+        if(debugSESSION) console.log("8005 wrong authentication "+JSON.stringify(req.query));
         console.log("SESSION FAILED *******");
 
         res.json({ id: '8001', code : "NO VALID AUTH"})

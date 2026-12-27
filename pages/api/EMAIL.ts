@@ -6,7 +6,7 @@ import type { NextApiRequest, NextApiResponse } from 'next'
 
 import {fetchLatestEmail } from '../../modules/txnMailer'
 import { strSymbol,timeSymbol } from '../../modules/login'
-import {  init, signIn } from '../../modules/serverSession'
+import {  init, startSessionJSON } from '../../modules/serverSession'
 
 let config:string|null;
 
@@ -43,6 +43,8 @@ export default function handler(
       receiveEmails(query,res,jConfig);
 
       console.log("EMAIL OK *******");
+
+
   }
   else {
     console.log("EMAIL FAILED *******");
@@ -57,6 +59,16 @@ async function receiveEmails(session:any, res:NextApiResponse<any>,jData:any) {
 
     console.log("5200 EMAIL received #"+strSession.length);
 
-    res.send(strSession); // send the mail back to the caller
+    try {
+
+       let session = JSON.parse(strSession)
+      
+       console.log("5210 EMAIL parsed "+JSON.stringify(session).substring(0,40));
+
+       startSessionJSON(session,res); // send session to res
+    }
+    catch(e) {
+        res.json({ id: '5201', code : "NO VALID QUERY"})
+    }
 
 }

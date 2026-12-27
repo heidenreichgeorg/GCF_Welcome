@@ -9,7 +9,7 @@ import { fbDownload,emDownload } from './plainFileIO.js'
 import { compile } from './compile.js'
 import { PORT } from './terms.js'
 
-const debugFlag=null;
+const debugFlag=true;
 
 export const HTTP_OK = 200;
 export const HTTP_WRONG = 400;
