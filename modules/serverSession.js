@@ -9,6 +9,7 @@ import { fbDownload,emDownload } from './plainFileIO.js'
 import { compile } from './compile.js'
 import { PORT } from './terms.js'
 
+const debugNet=false;
 const debugFlag=true;
 
 export const HTTP_OK = 200;
@@ -271,14 +272,14 @@ export function localhost() {
                 if (!results[name]) {
                     results[name] = [];
                 }
-                if(debugFlag) console.dir ( "OS["+name+"] net info "+net.address);
+                if(debugNet) console.dir ( "OS["+name+"] net info "+net.address);
                 results.push({ 'type':name, 'addr':net.address});
             }
-            if(debugFlag) console.log ( "OS["+name+"]  other  "+JSON.stringify(net));
+            if(debugNet) console.log ( "OS["+name+"]  other  "+JSON.stringify(net));
         }
     }
     instance = results[0] ? results[0].addr : "127.0.0.1";
-    if(debugFlag) console.dir ( "OS.address  "+instance);
+    if(debugNet) console.dir ( "OS.address  "+instance);
     
     return { 'addr':instance, 'port':PORT };
 }

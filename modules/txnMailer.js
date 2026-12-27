@@ -54,6 +54,7 @@ export async function fetchLatestEmail(sessionClient,sessionYear) {
     let imap = getClient()
     let jResponse={}
     let strResponse="NO MAIL";
+    let strYear = ""+sessionYear;
 
     try {
 
@@ -82,12 +83,10 @@ export async function fetchLatestEmail(sessionClient,sessionYear) {
                     seq--;
 
                     if(message) { 
-                        console.log('2132 fetchLatestEmail('+seq+') Subject:', message.envelope.subject);
-                        console.log('2134 fetchLatestEmail('+seq+') From:', message.envelope.from[0].address);
-                        console.log('2136 fetchLatestEmail('+seq+') Date:', message.envelope.date);
+                        console.log('2132 fetchLatestEmail('+seq+') Subject:', message.envelope.subject+' From:', message.envelope.from[0].address+' Date:', message.envelope.date);
                     }
-                    if(message.envelope.subject===sessionYear) {
-                        console.log('2138 fetchLatestEmail() Subject matches'+sessionYear);
+                    if(message.envelope.subject===strYear) {
+                        console.log('2138 ***************** Subject matches'+strYear);
                         seq=0;
                     } 
                 } 
