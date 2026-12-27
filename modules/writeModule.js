@@ -172,7 +172,7 @@ export function book(jTXN,session) {
             
         }) .catch((e) => {
             console.log("7109 writeModule book() ERROR ");
-            setStatus('error')
+            // sessionmanager.setStatus('error')
             console.log("7109 writeModule book() ERROR "+e.toString());
         });
 }
@@ -198,7 +198,7 @@ export function sendFile2Mail(jCred,session) { // and send per email
 
     console.log("7116 sendFile2Mail REQUEST "+JSON.stringify(requestOptions));
 
-    fetch(`${REACT_APP_API_HOST}/SEND?sessionId=${session.id}`, requestOptions)
+    fetch(`${REACT_APP_API_HOST}/READFILE?sessionId=${session.id}`, requestOptions)
     .then(data => data.json())
     .then(body => { console.log("7111 sendFile2Mail RESULT "+JSON.stringify(body));
     
@@ -207,7 +207,7 @@ export function sendFile2Mail(jCred,session) { // and send per email
            
         }) .catch((e) => {
             console.log("7119 sendFile2Mail() ERROR ");
-            setStatus('error')
+            // sessionmanager.setStatus('error')
             console.log("7119 sendFile2Mail() ERROR "+e.toString());
         });
 }
