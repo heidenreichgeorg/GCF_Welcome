@@ -285,7 +285,7 @@ export default function Status() {
             .catch((err) => console.error("1157 makeWriteoffButton ERR "+err));
             
         } catch(err) { console.log("1167 GET /JSON makeWriteoffButton:"+err);}
-        console.log("1170 Partner.handleWriteoffSave EXIT");
+        debug && console.log("1170 Partner.handleWriteoffSave EXIT");
     }
 
 
@@ -1478,7 +1478,7 @@ function handleEmails() {
 
                 {matrix ? Object.keys(matrix).map((strKey,index)=>( 
                     <div className="FIELD" key={"Form"+index} id={tabName+(index+fixPages)} style= {{ 'display': aPages[index+fixPages+6]}} > 
-                        { console.log("150 STATUS show txn pattern "+index) }
+                        { debug && console.log("150 STATUS show txn pattern "+index) }
                         <div className="attrLine"/>
                         
                         <BookingForm    strKey={strKey}  form={matrix[strKey]} preBook={preBook} />
