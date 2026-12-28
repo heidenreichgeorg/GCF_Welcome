@@ -38,11 +38,11 @@ export default function handler(
 
       } else  {
 
-        if(debugSESSION) console.log("7005 no match "+JSON.stringify(query));
-        if(debugSESSION) console.log("7005 wrong authentication "+JSON.stringify(req.query));
+        //if(debugSESSION) console.log("7005 no match "+JSON.stringify(req.query));
+        if(debugSESSION) console.log("7005 wrong authentication "+JSON.stringify(query));
         console.log("SESSION FAILED *******");
 
-        res.json({ id: '7001', code : "NO VALID AUTH"})
+        res.json({ id: '7005', code : "NO VALID AUTH"})
       }
   }
   else {

@@ -177,22 +177,9 @@ function bookSheet(session:any,tBuffer:string[]|null,nextSessionId:String) {
 export async function fbSendMail(session: any) {
   
     
-    const jSMTPConnect = jMakeConnection("smtp.strato.de",465);
+    const jSMTPConnect = jMakeConnection(process.env.smtpServer,465);
 
-    /*
-    const jSMTPConnect1 = {
-      host: "smtp.strato.de",
-      port: 465,
-      secureConnection: true,
-      ssl: true,
-      auth: {
-        user: process.env.txnPostbox,
-        pass: process.env.txnMailer
-      }  
-    };
-    */
-
-    // CREDENTIALS
+        // CREDENTIALS
     if(debugBOOK) console.log("3660 fbSendMail createTransport "+JSON.stringify(jSMTPConnect));
 
 

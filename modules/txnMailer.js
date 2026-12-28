@@ -1,11 +1,14 @@
 
 //import * as IMAP from 'imapflow'
 
+// CommonJS
+
 const { ImapFlow } = require('imapflow');
 const { simpleParser } = require('mailparser');
 
 const debug = true;
 
+const OPENLINE = "OPEN ";
 
 const MAINLENGTH = 345678
 
@@ -39,7 +42,7 @@ function getClient() {
 
     if (process && process.env) {
 
-        return new ImapFlow(jMakeConnection('imap.strato.de', 993))
+        return new ImapFlow(jMakeConnection(process.env.imapServer, 993)) 
 
     }
     else {
@@ -55,14 +58,17 @@ export async function fetchLatestEmail(sessionClient,sessionYear) {
     let jResponse={}
     let strResponse="NO MAIL";
     let strYear = ""+sessionYear;
+    let strOpen = OPENLINE+strYear;
+    let strFirstTXN = null;
 
     try {
 
-        //console.log('2110 fetchLatestEmail() Connecting to STRATO IMAP server ['+process.env.txnMailer+']');
+        console.log('2110 fetchLatestEmail() Connecting to IMAP server ');
 
         // Connect to imap.strato.de
         await imap.connect();
-        console.log('2120 fetchLatestEmail() Connected to STRATO IMAP server.');
+
+        console.log('2120 fetchLatestEmail() Connected to IMAP server.');
 
         // Acquire a lock on the INBOX
         const lock = await imap.getMailboxLock('INBOX');
@@ -84,11 +90,17 @@ export async function fetchLatestEmail(sessionClient,sessionYear) {
 
                     if(message) { 
                         console.log('2132 fetchLatestEmail('+seq+') Subject:', message.envelope.subject+' From:', message.envelope.from[0].address+' Date:', message.envelope.date);
+                    
+                        if(message.envelope.subject===strYear) {
+                            console.log('2134 ***************** Subject matches '+strYear);
+                            seq=0;
+
+                        } else if(message.envelope.subject===strOpen) {
+                            console.log('2136 ***************** Subject matches '+strOpen);
+                            let parsedFirstTXN = await simpleParser(message.source);
+                            strFirstTXN = parsedFirstTXN.text?.substring(0, MAINLENGTH)
+                        } 
                     }
-                    if(message.envelope.subject===strYear) {
-                        console.log('2138 ***************** Subject matches'+strYear);
-                        seq=0;
-                    } 
                 } 
 
                 try {
@@ -98,16 +110,17 @@ export async function fetchLatestEmail(sessionClient,sessionYear) {
                         console.log('2144 fetchLatestEmail() Date:', message.envelope.date);
 
                         // Parse the raw email source into readable text/HTML
-                        const parsed = await simpleParser(message.source);
-                        console.log('2150 fetchLatestEmail() Text body preview:\n', parsed.text?.substring(0, 150));
+                        const parsedSession = await simpleParser(message.source);
+                        console.log('2150 fetchLatestEmail() Text body preview:\n', parsedSession.text?.substring(0, 150));
 
-                        strResponse = parsed.text?.substring(0, MAINLENGTH)
+                        strResponse = parsedSession.text?.substring(0, MAINLENGTH)
                         try { 
                             jResponse=JSON.parse(strResponse);
 
                             console.log('2152 fetchLatestEmail() main client ', jResponse.client);
                             console.log('2154 fetchLatestEmail() main year ', jResponse.year);
                             console.log('2156 fetchLatestEmail() main #txn ', jResponse.sheetCells ? jResponse.sheetCells.length : -1);
+                            console.log('2158 fetchLatestEmail() first txn ', strFirstTXN ? strFirstTXN : "");
 
                         } catch(e) { console.error("2153 fetchLatestEmail() txnMailer parsing eMail "+e.toString())}
 
