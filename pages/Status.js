@@ -1366,7 +1366,7 @@ function handleEmails() {
                         <div className="FIELD LNAM">{page.GainLoss + ' ' + session.year}</div>
                     </div>
                     {hgbReport.map((row,i) => (
-                        <HGB275Row  key={"HGB1"+i}  jArgs={row}  id={"Args"+i} />    
+                        <HGB275Row  key={"HGB275S1B"+i}  jArgs={row}  id={"Args"+i} />    
                     ))}
                 </div>
 
@@ -1610,6 +1610,7 @@ function HGB275Row({ jArgs, id }) {
             <div className="FIELD SEP">&nbsp;</div>
             <div className="FIELD SEP">|&nbsp;</div>
             <div className="FIELD LNAM"> {jArgs.tx1}</div>
+            <div className="FIELD MOAM"> {(jArgs.an4)}</div>
             <div className="FIELD MOAM"> {(jArgs.an3)}</div>
             <div className="FIELD MOAM"> {(jArgs.an2)}</div>
             <div className="FIELD MOAM"> {(jArgs.an1)}</div>

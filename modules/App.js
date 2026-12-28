@@ -573,22 +573,30 @@ export function makeHGBReport(jAccounts,page,jReport,jPartners) {
            iLeft = fillLeft(balance,cBegin,cClose,cNext,iName,iLeft);
         }
 
-        fillRight(balance,regularOTC,page.Distribute,0,2);
-        // MIET NKHA,in NKHA.out
-        fillRight(balance,iAuxCredit,page.Revenue,1,1);
-        fillRight(balance,iAuxDebit,page.Revenue,1,2);
+        // Betriebsergebnis NKHA,in NKHA.out -->  nach Schluesssel zu verteilen
+        fillRight(balance,regularOTC,page.Distribute,0,0);
+        fillRight(balance,iAuxCredit,page.Distribute,0,1);
+        fillRight(balance,iAuxDebit,page.Distribute,0,2);
+        fillRight(balance,iAuxDebit+iAuxCredit+regularOTC,page.Distribute,0,3);
+
         fillRight(balance,iRentGross,page.Revenue,1,3);
-        fillRight(balance,erhaltungsAufwand,page.OpCost,2,1);
-        fillRight(balance,grossYield,page.GrossYield,3,2);
-        fillRight(balance,aufwandFuerAbnutzung,page.Depreciation,4,1); 
-        fillRight(balance,erhaltungsAufwand+aufwandFuerAbnutzung,"Werbungskosten",5,3);
-        fillRight(balance,regularOTC,page.RegularOTC,6,3);
+
+        fillRight(balance,erhaltungsAufwand,page.OpCost,2,1); // Betriebsaufwand
+
+        fillRight(balance,grossYield,page.GrossYield,3,0); // Rohertrag
+
+        fillRight(balance,aufwandFuerAbnutzung,page.Depreciation,4,1); // Abschreibung
+
+        fillRight(balance,erhaltungsAufwand+aufwandFuerAbnutzung,"Werbungskosten",5,1);
+
+        fillRight(balance,regularOTC,page.RegularOTC,6,0);
+
         fillRight(balance,iSonstK,page.OtherOTC,7,1);
         fillRight(balance,erhaltungsAufwand+aufwandFuerAbnutzung+iSonstK,page.OtherRegular,8,2);
         fillRight(balance,iSonstK+regularOTC,page.RegularNet,9,3);
         fillRight(balance,iPartY,page.PartYield,10,1);
         fillRight(balance,iFinS,page.FinSale,11,1);
-        fillRight(balance,iPartY+iFinRes,'('+page.RegularEQUITY+')',12,2);
+        fillRight(balance,iPartY+iFinRes,'('+page.RegularEQUITY+')',12,1);
         fillRight(balance,iIntrst,page.NetInterest,13,1);
         fillRight(balance,iInExp,page.InterestCost,14,1);
         let fin = iPartY+iFinS+iIntrst+iInExp;
@@ -597,9 +605,9 @@ export function makeHGBReport(jAccounts,page,jReport,jPartners) {
         // Jahresueberschuss
         fillRight(balance,gain,page.closing,16,3);
         // paid Taxes: for VermVerw  Kommanditgesellschaft: Cap Gain Tax only
-        fillRight(balance,-iKEST,"iKEST",17,1); // -- this part needed for Elster
-        fillRight(balance,-iKESO,"iKESO",17,2); // -- this part needed for Elster
-        fillRight(balance,-chgbF3,page.CapTax,17,3); // -- this part needed for Elster
+        fillRight(balance,-iKEST,"iKEST",17,0); // -- this part needed for Elster
+        fillRight(balance,-iKESO,"iKESO",17,1); // -- this part needed for Elster
+        fillRight(balance,-chgbF3,page.CapTax,17,2); // -- this part needed for Elster
         
         
 
@@ -624,26 +632,27 @@ export function makeHGBReport(jAccounts,page,jReport,jPartners) {
 
         // GH 20260330 Partner Capital
         let base=SCREENLINES+1;
-        base=fillPartner(balance,bigEUMoney(page.Credit),bigEUMoney(page.Debit),bigEUMoney(page.Init),page.AccountHistoryEqLiab,base);
+        
+        base=fillPartner(balance,0n,0n,0n,0n,page.AccountHistoryEquity,base);
         for (let id in jPartners) {
             var p=jPartners[id];
 
-            let iVar=p.iVar; let varCap=p.varCap;
-            if(iVar>0 && varCap && varCap.length>0) {
-                let ibegin = BigInt(jAccounts[varCap].init);
-                let idebit = BigInt(jAccounts[varCap].debit);
-                let icredit = BigInt(jAccounts[varCap].credit);
+            let iCap=p.iCap; let fixCap=p.fixCap;
+            if(iCap>0 && fixCap && fixCap.length>0) {
+                let iBegin = BigInt(jAccounts[fixCap].init);
+                let iDebit = BigInt(jAccounts[fixCap].debit);
+                let iCredit = BigInt(jAccounts[fixCap].credit);
 
                 let iRes=p.iRes; let resCap=p.resCap;
                 if(iRes>0 && resCap && resCap.length>0) {
-                    ibegin = ibegin+BigInt(jAccounts[resCap].init);
-                    idebit = idebit+BigInt(jAccounts[resCap].debit);
-                    icredit = icredit+BigInt(jAccounts[resCap].credit);
+                    iBegin = iBegin+BigInt(jAccounts[resCap].init);
+                    iDebit = iDebit+BigInt(jAccounts[resCap].debit);
+                    iCredit = iCredit+BigInt(jAccounts[resCap].credit);
                 }
-                base=fillPartner(balance,icredit,idebit,ibegin,p.name,base);
+                base=fillPartner(balance,iBegin,iCredit,iDebit,iBegin+iCredit+iDebit,p.name,base);
             }
             else 
-                base=fillPartner(balance,0n,0n,0n,p.name,base);
+                base=fillPartner(balance,0n,0n,0n,0n,p.name,base);
         }
     }
 
@@ -665,6 +674,7 @@ export function fillRight(balance,cValue,iName,iRite,level) {
         if(level==3) { balance[iRite].an1=dispValue; }
         if(level==2) { balance[iRite].an2=dispValue; }
         if(level==1) { balance[iRite].an3=dispValue; }
+        if(level==0) { balance[iRite].an4=dispValue; }
         iRite++;
     }
     return iRite;
@@ -672,16 +682,18 @@ export function fillRight(balance,cValue,iName,iRite,level) {
 
 
 // GH 20260330
-export function fillPartner(balance,cValue1,cValue2,cValue3,iName,iRite) {
+export function fillPartner(balance,cValue4,cValue3,cValue2,cValue1,iName,iRite) {
     if(iRite<SCREENLINES  +50) {
         if(!balance[iRite]) balance[iRite]={};
         balance[iRite].tx1=iName;
         let dispValue1=sCents2EU(cValue1);
         let dispValue2=sCents2EU(cValue2);
         let dispValue3=sCents2EU(cValue3);
+        let dispValue4=sCents2EU(cValue4);
         balance[iRite].an1=dispValue1; 
         balance[iRite].an2=dispValue2; 
         balance[iRite].an3=dispValue3; 
+        balance[iRite].an4=dispValue4; 
         iRite++;
     }
     return iRite;
