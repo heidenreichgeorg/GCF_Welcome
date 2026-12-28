@@ -379,6 +379,9 @@ export function compile(sessionData) {
                         
                     var column;
                     var key=row[0];
+
+
+
                     if(key && key==='N') {
                         const aNames=row;
                         result[D_Schema].Names=aNames;
@@ -427,7 +430,7 @@ export function compile(sessionData) {
                         result[D_Schema].client    = row[3];
                         result[D_Schema].Numbers= row;  // 20251228
                     }
-                    else if(key && key.startsWith(PFX_ASSETS)) {
+                    else if(key && key.startsWith(PFX_ASSETS)) { // AEifelweg oder ADach
                         if(debugFlagAssets) console.log("0270 compile.compile ASSET  "+row);
                         const assetInfo = row;
                         if(assetInfo.length>=J_ACCT) {
@@ -478,7 +481,7 @@ export function compile(sessionData) {
                         // tax subject identifier
                         result[D_SteuerID]=row;
                     }
-                    else if(key && parseInt(key)>0) {             
+                    else if(key && parseInt(key)>0) {     // value greater zero gets processed  as a transaction
                         
                         
 

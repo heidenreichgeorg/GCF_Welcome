@@ -394,6 +394,51 @@ function handleEmails() {
   }
 
 
+function handleNextYear() {
+
+        console.log("1500 handleNextYear");
+        
+        const requestOptions = {
+                method: 'POST',
+                headers: {  'Accept': 'application/json'
+                            ,'Content-Type': 'application/json'
+                            ,'withCredentials':'true' // GH20230226
+                            ,'Access-Control-Allow-Origin': '*' // GH20230226
+                            ,'Access-Control-Allow-Headers':'Origin, X-Requested-With, Content-Type, Accept,withCredentials' // GH20230226
+                            ,'mode':'cors'
+                        },
+                body: JSON.stringify(session)
+        };
+        console.log("1502 handleNextYear NEXTYEAR OPEN requestOptions="+JSON.stringify(requestOptions));
+
+
+        let strParam=`partner=${session.partner}&client=${session.client}&reportyear=${session.year}`
+        for (let name in jBalance)   {
+            var account=jBalance[name];
+            if(account.xbrl.length>10 && account.next && name.length==4) {
+                strParam=strParam+"&"+name+"="+account.next;
+            }
+        }
+        console.log("1504 handleNextYear NEXTYEAR PARAMS "+strParam);
+        
+
+        fetch(`${REACT_APP_API_HOST}/NEXTYEAR?${strParam}`, requestOptions)
+            .then(data => data.json())
+            .then(body => { 
+                                
+                if(body) {
+                    console.log("1510 POST handleNextYear gets "+JSON.stringify(body));
+
+                } else console.log("1513 POST handleNextYear no body received");
+
+            }) .catch((e) => {
+                                
+                console.log("1509 POST handleNextYear ERROR "+e.toString());
+            });
+
+  }
+
+
     
 
     /**************************************************************************************** */
@@ -1106,8 +1151,8 @@ function handleEmails() {
 
 
     // extra footer buttons
-    let aFunc=[handleJSONSave,handleWriteoffSave,handleEmails,handleFile];
-    let aText=["Get JSON","Get Writeoffs","Update","Read File"];
+    let aFunc=[handleJSONSave,handleWriteoffSave,handleEmails,handleFile,handleNextYear];
+    let aText=["Get JSON","Get Writeoffs","Update","Read File","Open Next"];
     if(showAccount) {
         aFunc.push(funcKeepReceipt); aText.push(D_CarryOver);
         aFunc.push(funcHideReceipt); aText.push(page.DashBoard);
