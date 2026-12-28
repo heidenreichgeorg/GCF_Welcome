@@ -141,6 +141,8 @@ function sendMail(session:any, res:NextApiResponse<any>,jData:any) {
 
             if(session.generated) session.generated[D_History]=["READFILE"];
 
+            session.subject = year; 
+
             fbSendMail(session).then(()=>{console.log("6658 app.post SENT "+sessionId);  });
                 
             console.log("6654 app.post SENT "+sessionId);  

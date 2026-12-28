@@ -104,6 +104,8 @@ function bookTransaction(session:any, res:NextApiResponse<any>,jData:any) {
            if(session.generated) session.generated[D_History]=["bookTransaction"];
            if(session.generated) session.generated={}; // GH20261226
 
+           session.subject = year;
+
            console.log("3614 BOOK bookTransaction will send "+Object.keys(session).join(','))
           
            fbSendMail(session).then(()=>{console.log("3658 app.post SENT "+sessionId);  });
@@ -207,7 +209,7 @@ export async function fbSendMail(session: any) {
     var mailOptions = {
       from: process.env.txnSender,
       to: process.env.txnPostbox,
-      subject: session.year,
+      subject: session.subject,
       text: JSON.stringify(session)+'\n \n \n'
     };
     
