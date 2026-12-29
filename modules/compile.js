@@ -328,6 +328,14 @@ export function compile(sessionData) {
     let aoaCells=sessionData.sheetCells;
     let strTimeSymbol=sessionData.strTimeSymbol;
 
+
+    let strOpenTXN=sessionData.strOpen;
+    var jOpenTXN; 
+    try {
+        if(strOpenTXN) jOpenTXN = JSON.parse(strOpenTXN);
+    } catch(o) { console.error ("compile() strOpen format:"+o) }
+
+
     var result = initBalance();
     
     result[D_Muster] = logT;
@@ -504,6 +512,7 @@ export function compile(sessionData) {
                                 
                                 jHistory[lineCount]=aLine;
                                 if(firstLine) {
+                                    
                                     try {
                                         // opening balance lines
                                         for(var xColumn=0;xColumn<gNames.length;xColumn++) {
@@ -584,6 +593,20 @@ export function compile(sessionData) {
                                                         // initialize the values with 0,00 if nothing is specified
                                                         if(strAmount==null || strAmount.length==0) strAmount="0";
                                                         else if(!(strAmount==="0"))  if(debugFlagReport) console.log("0310 FIRSTLINE OPEN "+acName+"="+strAmount);
+
+
+                                                        // if OPEN YYYY gound: then initialize accounts and modify the sheetCells
+                                                        if(jOpenTXN && jOpenTXN[acName] && jOpenTXN[acName].length>0) {
+                                                            try { 
+                                                                strAmount = sCents2EU(BigInt(jOpenTXN[acName]))
+                                                                aLine[column] = strAmount; // GH2026122917A
+                                                                // aoaCells[lineCount]=aLine; // GH2026122917B
+
+                                                             }catch(b) {console.log("0311 FIRSTLINE OPEN "+jOpenTXN[acName]+":"+b.toString());} 
+                                                             // GH20261229
+                                                            console.log("0312 FIRSTLINE OPEN "+acName+"="+strAmount);
+
+                                                        }
                                                     }
                                                     
                                                     try {
@@ -949,10 +972,12 @@ export function compile(sessionData) {
                     else if(row.length>20) {
                         //if(!key || parseInt(key)==0) {                    
                         if(debugFlagPreBook) console.dir("0336 SHEET LINE PRE-BOOK "+JSON.stringify(row)); 
-                        row[1]=lineCount; // GH20231002 allow trace-back and put lineCount into date field
-                        result[D_PreBook].push(row);
+                        // row[1]=lineCount; // GH20231002 allow trace-back and put lineCount into date field
+                        // result[D_PreBook].push(row);
+                        // GH20261229
                     }
-            });
+                });
+
                 if(debugFlag>1) console.log("0338 compile: check partners");
 
                 // process the partners

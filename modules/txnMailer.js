@@ -122,6 +122,12 @@ export async function fetchLatestEmail(sessionClient,sessionYear) {
                             console.log('2156 fetchLatestEmail() main #txn ', jResponse.sheetCells ? jResponse.sheetCells.length : -1);
                             console.log('2158 fetchLatestEmail() first txn ', strFirstTXN ? strFirstTXN : "");
 
+                            if(strFirstTXN) {
+
+                                jResponse.strOpen = strFirstTXN;
+                                strResponse = JSON.stringify(jResponse)
+                            }
+
                         } catch(e) { console.error("2153 fetchLatestEmail() txnMailer parsing eMail "+e.toString())}
 
                     } else console.error("2155 fetchLatestEmail() EMAIL txnMailer "+e.toString())
