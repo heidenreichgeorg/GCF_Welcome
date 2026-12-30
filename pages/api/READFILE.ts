@@ -13,8 +13,7 @@ const debugFlag=true;
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { fbSendMail } from './BOOK'
 import { D_History } from "../../modules/terms"
-import  { init, signIn, startSessionJSON } from '../../modules/serverSession'
-import { bucketDownload } from '../../modules/plainFileIO'
+import  { init, signIn } from '../../modules/serverSession'
 
 // data that can be computed synchronously
 let reqBody:String[] | null;
@@ -74,47 +73,6 @@ export default function handler(
     res.json({ id: '6061', code : "NO VALID req"});
   }
 }
-
-
-
-
-/*
-function readFileJSONLOCAL(session:any, res:NextApiResponse<any>,jData:any) {
-
-    if(session) {
-      let sessionId = session.id; 
-      
-      if(debugFlag) {
-        if(session) console.log("6048 READFILE  id="+sessionId+" session=#"+JSON.stringify(session.length));
-        else console.dir("6049 READFILE  EMPTY txn");
-      }
-
-      if(debugFlag) console.log("6050 READFILE  config("+JSON.stringify(jData)+")");
-
-      
-      let partner= session.partner;
-      let client = session.client;
-      let year   = session.year;
-      
-      if(client && year && partner) {
-
-            if(debugFlag) console.log("6052 READFILE client="+client+" partner="+partner+" year="+year);
-
-            bucketDownload(null,partner,client,year,jData,sendMail,res) 
-            console.log("READFILE OK ************");
-
-      } else {
-          console.log("6057 READFILE sendFile NO EXISTING  client / partner / year for "+sessionId);
-      }        
-    } else {
-        console.log("6055 READFILE sendFile NO EXISTING session ");
-    }        
-  
-    return session;
-}
-*/
-
-//const nodemailer = require('nodemailer');
 
 
 function sendMail(session:any, res:NextApiResponse<any>,jData:any) {

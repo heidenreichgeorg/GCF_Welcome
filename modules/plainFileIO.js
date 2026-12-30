@@ -17,8 +17,7 @@ import { makeSession, Slash } from './serverSession'
 const https = require('https');
 
 
-import { REACT_APP_API_HOST } from '../modules/sessionmanager';
-
+import { REACT_APP_API_HOST } from '../modules/sessionmanager'
 
 const sessionKeys = ["partner","client","year","remote","time","sheetCells","sheetName","id","creditorsT","sheetFile","sessionId","generated","ext","clientFunction","strTimeSymbol","fireBase"]
 
@@ -50,28 +49,30 @@ function getFileContents(fileName) {
 
 // ONLY FOR BROWSERS gsutil cors set cors.json gs://bookingpapages-a0a7c -
 
-const fs = require('node:fs');
+//const fs = require('node:fs');
 
 export async function readLatestMain(jConfig,partner,client,year,jData,startSessionCB,callRes) {
-    if(debugFile) console.log('0038 plainFileIO.bucketDownload jData '+JSON.stringify(jData))
+    if(debugFile) console.log('0038 plainFileIO.readLatestMain jData '+JSON.stringify(jData))
     let sClient = client.replace('.','_');
     let iYear = 0
     try {
         iYear = parseInt(year);
     } catch(e) {}
 
-    if (jConfig && jConfig.root && jConfig.bucket) {
+    if (jConfig && jConfig.root ) {
       
       let slash = Slash; 
       if(process.env.slash) slash = process.env.slash;
 
 
         // read from NEXTCLOUD Documents from localPath folder
-        let localPath = process.env.localPath;
+        let localPath = process.env.localPath+client+slash+year+slash;
+        let localFile = process.env.localFile+"*.json"; // add year
 
-        // GH20250212 read local mainYYYY.json from a file
-        const dataFilePath = jConfig.root+client+slash+year+slash+jConfig.bucket;
-        if(debugFile) console.log('0042 plainFileIO.bucketDownload read from file '+dataFilePath)
+        // GH20250212 read local main.json from a file
+          let dataFilePath = localPath + process.env.localFile + ".json"
+        
+        if(debugFile) console.log('0042 plainFileIO.readLatestMain read from file '+dataFilePath)
 
         try {
 
@@ -79,17 +80,19 @@ export async function readLatestMain(jConfig,partner,client,year,jData,startSess
             return fs.lstatSync(fileName).isFile();
           };
 
-          fs.readdirSync(folderPath)
+          fs.readdirSync(localPath)
           .map(fileName => {
-            return path.join(folderPath, fileName);
+              console.log("---> "+path.join(localPath, fileName))
           })
           .filter(isFile);
 
+          return await readLocalFile(dataFilePath,startSessionCB,callRes,jData)
+
         } catch(e) {
 
-        console.error("0043 plainFileIO.bucketDownload plain local file "+dataFilePath+" read FAILED "+e.toString());            
+          console.error("0043 plainFileIO.readLatestMain plain local file "+dataFilePath+" read FAILED "+e.toString());            
     }
-  }  else  console.error("0041 plainFileIO.bucketDownload NO jConfig as 1st parameter");
+  }  else  console.error("0041 plainFileIO.readLatestMain NO jConfig as 1st parameter");
 
   return null; // synch caller gets null value
 }
@@ -109,45 +112,19 @@ export async function bucketDownload(jConfig,partner,client,year,jData,startSess
       if(process.env.slash) slash = process.env.slash;
 
 
-            // read from NEXTCLOUD Documents from localPath folder
-            let localPath = process.env.localPath;
+      // read from NEXTCLOUD Documents from localPath folder
+      let localPath = process.env.localPath;
 
-            // GH20250212 read local mainYYYY.json from a file
-            const dataFilePath = jConfig.root+client+slash+year+slash+jConfig.bucket+".json";
-            if(debugFile) console.log('0042 plainFileIO.bucketDownload read from file '+dataFilePath)
+      // GH20250212 read local mainYYYY.json from a file
+      const dataFilePath = jConfig.root+client+slash+year+slash+jConfig.bucket+".json";
+      if(debugFile) console.log('0042 plainFileIO.bucketDownload read from file '+dataFilePath)
 
-            try {
+      return await readLocalFile(dataFilePath,startSessionCB,callRes,jData)
 
+         
+    }  else  console.error("0041 plainFileIO.bucketDownload NO jConfig as 1st parameter");
 
-                let session = {};
-
-                //Read data from the JSON file
-                let strBody = await fs.promises.readFile(dataFilePath,  'utf8');
-
-                if(debugFile) console.log("0044 plainFileIO.bucketDownload plain local file read "+dataFilePath+" CALLED");
-                // GH20250714
-                console.log("0046 plainFileIO.bucketDownload plain  file read #"+strBody.length);
-
-                session = makeSession(strBody,partner,client,year,null)
-
-                if(debugFile) console.dir("0046 plainFileIO.bucketDownload session #"+JSON.stringify(session).length);
-
-                // AVOID double HEADERS 
-                startSessionCB(session,callRes,jData); 
-                // 3rd param to startSessionCB JData is from config = 1st arg on calling plainFileIO.js
-    
-
-                if(debugFile) console.dir("0048 plainFileIO.bucketDownload returned from startSessionCB ");
-
-                return null;
-            } catch(e) {
-
-              console.error("0043 plainFileIO.bucketDownload plain local file "+dataFilePath+" read FAILED "+e.toString());
-            
-         }
-      }  else  console.error("0041 plainFileIO.bucketDownload NO jConfig as 1st parameter");
-
-      return null; // synch caller gets null value
+    return null; // synch caller gets null value
 }
 
 
@@ -371,9 +348,9 @@ export function fbDownload(jConfig,partner,client,year,callBack,res) {
         if(fbConfig.root && fbConfig.bucket) {        
             if(debugFile) console.log("0016 plainFileIO.fbDownload FILEBASE CONFIG fbConfig="+JSON.stringify(fbConfig))
 
-
             // FILE-based READ
-            compute1(bucketDownload,fbConfig,partner,client,year,jConfig,callBack,res);
+            //compute1(bucketDownload,fbConfig,partner,client,year,jConfig,callBack,res);
+            readLatestMain(fbConfig, partner, client, year, jConfig, callBack, res); // GH20261230
             return "fbDownload";
         } else {
             console.error("0033 plainFileIO.fbDownload NO FILEBASE CONFIG but jConfig="+JSON.stringify(jConfig))
@@ -403,3 +380,33 @@ export function emDownload(jConfig,partner,client,year,callBack,res) {
       
 }
 
+
+async function readLocalFile(dataFilePath,startSessionCB,callRes,jData) {
+  let session = {};
+  try {
+
+      //Read data from the JSON file
+      let strBody = await fs.promises.readFile(dataFilePath,  'utf8');
+
+      if(debugFile) console.log("0044 plainFileIO.readLocalFile plain local file read "+dataFilePath+" CALLED");
+      // GH20250714
+      console.log("0046 plainFileIO.readLocalFile plain  file read #"+strBody.length);
+
+      session = makeSession(strBody,partner,client,year,null)
+
+      if(debugFile) console.dir("0046 plainFileIO.readLocalFile session #"+JSON.stringify(session).length);
+
+      // AVOID double HEADERS 
+      startSessionCB(session,callRes,jData); 
+      // 3rd param to startSessionCB JData is from config = 1st arg on calling plainFileIO.js
+
+
+      if(debugFile) console.dir("0048 plainFileIO.readLocalFile returned from startSessionCB ");
+
+      return null;
+  } catch(e) {
+
+    console.error("0043 plainFileIO.readLocalFile plain local file "+dataFilePath+" read FAILED "+e.toString());
+  }
+  return session;
+}
