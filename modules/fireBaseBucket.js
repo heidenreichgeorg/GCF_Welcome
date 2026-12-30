@@ -28,7 +28,6 @@ const debugFlagFiles=false;
 const debugFlagReport=null;
 
 
-const MAIN = "main.json";
 
 import { Slash, Backslash } from './serverSession'
 
@@ -165,7 +164,7 @@ export async function bucketDownload(bpStorage,partner,client,year,jData,startSe
 
 
 
-    const strChild = Slash+sClient+Slash+iYear+Slash+MAIN;  
+    const strChild = Slash+sClient+Slash+iYear+Slash+process.env.localFile+".json";  
     const fileRef = fbStorage.ref(bpStorage, strChild);
     if(debugFlagFiles) console.log('0030 firebaseBucket.bucketDownload fileRef='+JSON.stringify(fileRef._service.app._options.projectId));
 
@@ -295,13 +294,13 @@ export async function bucketUpload(bpStorage,partner,client,year,jData,startSess
         let sClient = client.replace('.','_');
         let iYear = parseInt(year);
 
-        const strChild = Slash+sClient+Slash+iYear+Slash+MAIN;
+        const strChild = Slash+sClient+Slash+iYear+Slash+process.env.localFile+".json";;
 
 
             // GH20250212 write local main.json
 
             // write to NEXTCLOUD Documents Privat
-            const dataFilePath = process.env.localPath+client+Backslash+year+Backslash+MAIN;
+            const dataFilePath = process.env.localPath+client+Backslash+year+Backslash+process.env.localFile+".json";;
             try {
 
 

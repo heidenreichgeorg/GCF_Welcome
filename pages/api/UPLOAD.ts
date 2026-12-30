@@ -1,4 +1,4 @@
-// write POST body to local main.json file
+// write POST body to local mainYYYY.json file
 
 import { networkInterfaces } from 'os';
 // Next.js API route support: https://nextjs.org/docs/api-routes/introduction

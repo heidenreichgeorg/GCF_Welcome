@@ -34,6 +34,7 @@ import { bigAssetValueChange,bigEUMoney,bigUSMoney,sCents20EU,sCents2EU }  from 
 import { CSEP, CDOT, D_Balance, D_Carry, D_CarryOver, D_Page, D_Partner, D_FixAss, D_History, D_Report, D_Schema, J_ACCT, SCREENLINES, X_ASSET_CAPTAX, X_ASSET_UNPCAP, X_ASSETS, X_JOINTLOSS } from '../modules/terms.js'
 import { book, prepareTXN, makeHistory, sendFile2Mail, symbolic, L_COLUMN, T_COLUMN }  from '../modules/writeModule';
 import { makeBalance, makeHGBReport,makeStatusData }  from '../modules/App';
+import { setSession } from '../modules/serverSession.js';
 
 
 // the ORIGINAL FORMAT from journal sheet is 
@@ -269,7 +270,7 @@ export default function Status() {
             fetch(`${REACT_APP_API_HOST}/DOWNLOAD?partner=${partner}&client=${session.client}&year=${session.year}`, rqOptions)
             .then((response) => response.blob())
             .then((blob) => blob.text())
-            .then((text) => JSON.parse(text)) // make java from the response, which is the main.json binary
+            .then((text) => JSON.parse(text)) // make java from the response, which is the mainYYYY.json binary
             .then((jMain) => (jMain.sheetCells ? jMain.sheetCells : {})) // look at the 'sheetCells'
             .then((jSheet) => jSheet.filter((txn) => txn.length &&  txn.length>0 && txn[0].startsWith(PFX_ASSETS))) // filter out the A asset lines
             .then((jAssets) => jAssets.map((txn) => ( {
@@ -329,7 +330,7 @@ export default function Status() {
             fetch(`${REACT_APP_API_HOST}/DOWNLOAD?partner=${partner}&client=${session.client}&year=${session.year}`, rqOptions)
             .then((response) => response.blob())
             .then((blob) => URL.createObjectURL(blob))
-            .then((url) => console.log("1120 handleJSONSave URL= "+ appendButton(url,"main.json")))
+            .then((url) => console.log("1120 handleJSONSave URL= "+ appendButton(url,(process.env.localFile)+(session.year)+".json")))
             .catch((err) => console.error("1127 handleJSONSave ERR "+err));
             
         } catch(err) { console.log("1117 GET /JSON handleJSONSave:"+err);}

@@ -8,7 +8,6 @@ import * as fs from 'fs';
 const debugFile=true;
 
 
-const MAIN = "main.json";
 
 import { makeSession, Slash } from './serverSession'
 
@@ -51,6 +50,49 @@ function getFileContents(fileName) {
 
 // ONLY FOR BROWSERS gsutil cors set cors.json gs://bookingpapages-a0a7c -
 
+const fs = require('node:fs');
+
+export async function readLatestMain(jConfig,partner,client,year,jData,startSessionCB,callRes) {
+    if(debugFile) console.log('0038 plainFileIO.bucketDownload jData '+JSON.stringify(jData))
+    let sClient = client.replace('.','_');
+    let iYear = 0
+    try {
+        iYear = parseInt(year);
+    } catch(e) {}
+
+    if (jConfig && jConfig.root && jConfig.bucket) {
+      
+      let slash = Slash; 
+      if(process.env.slash) slash = process.env.slash;
+
+
+        // read from NEXTCLOUD Documents from localPath folder
+        let localPath = process.env.localPath;
+
+        // GH20250212 read local mainYYYY.json from a file
+        const dataFilePath = jConfig.root+client+slash+year+slash+jConfig.bucket;
+        if(debugFile) console.log('0042 plainFileIO.bucketDownload read from file '+dataFilePath)
+
+        try {
+
+          const isFile = fileName => {
+            return fs.lstatSync(fileName).isFile();
+          };
+
+          fs.readdirSync(folderPath)
+          .map(fileName => {
+            return path.join(folderPath, fileName);
+          })
+          .filter(isFile);
+
+        } catch(e) {
+
+        console.error("0043 plainFileIO.bucketDownload plain local file "+dataFilePath+" read FAILED "+e.toString());            
+    }
+  }  else  console.error("0041 plainFileIO.bucketDownload NO jConfig as 1st parameter");
+
+  return null; // synch caller gets null value
+}
 
 export async function bucketDownload(jConfig,partner,client,year,jData,startSessionCB,callRes) {
 
@@ -70,8 +112,8 @@ export async function bucketDownload(jConfig,partner,client,year,jData,startSess
             // read from NEXTCLOUD Documents from localPath folder
             let localPath = process.env.localPath;
 
-            // GH20250212 read local main.json from a file
-            const dataFilePath = jConfig.root+client+slash+year+slash+jConfig.bucket;
+            // GH20250212 read local mainYYYY.json from a file
+            const dataFilePath = jConfig.root+client+slash+year+slash+jConfig.bucket+".json";
             if(debugFile) console.log('0042 plainFileIO.bucketDownload read from file '+dataFilePath)
 
             try {
@@ -243,7 +285,7 @@ export async function bucketUpload(bpStorage,partner,client,year,jData,startSess
 
       let slash = Slash; 
       if(process.env.slash) slash = process.env.slash;
-      const strFile = sClient+slash+iYear+slash+MAIN;
+      const strFile = sClient+slash+iYear+slash+(process.env.localFile)+iYear+".json";
 
       if(process.env.localPath) {
 
