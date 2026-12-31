@@ -2,17 +2,16 @@
 // local fileSystem
 import * as fs from 'fs';
 
+//import readline from 'readline';
 
 // debugFlag level violates admin confidentiality
 // SETTING THIS WILL VIOLATE PRIVACY AT ADMIN CONSOLE
 const debugFile=true;
 
-
+const NAMELENGTH = 1023
 
 import { makeSession, Slash } from './serverSession'
 
-// import { fetchLatestEmail } from './txnMailer' // causes isses with CommonJS
-// const mailer = require('./txnMailer');
 
 const https = require('https');
 
@@ -52,7 +51,7 @@ function getFileContents(fileName) {
 //const fs = require('node:fs');
 
 export async function readLatestMain(jConfig,partner,client,year,jData,startSessionCB,callRes) {
-    if(debugFile) console.log('0038 plainFileIO.readLatestMain jData '+JSON.stringify(jData))
+    if(debugFile) console.log('0120 plainFileIO.readLatestMain jData '+JSON.stringify(jData))
     let sClient = client.replace('.','_');
     let iYear = 0
     try {
@@ -67,32 +66,59 @@ export async function readLatestMain(jConfig,partner,client,year,jData,startSess
 
         // read from NEXTCLOUD Documents from localPath folder
         let localPath = process.env.localPath+client+slash+year+slash;
-        let localFile = process.env.localFile+"*.json"; // add year
+        let localFile = process.env.localFile+year; // add year
 
         // GH20250212 read local main.json from a file
-          let dataFilePath = localPath + process.env.localFile + ".json"
         
-        if(debugFile) console.log('0042 plainFileIO.readLatestMain read from file '+dataFilePath)
+
+        
+        if(debugFile) console.log('0122 plainFileIO.readLatestMain read from file '+localPath+localFile+".json")
 
         try {
 
-          const isFile = fileName => {
-            return fs.lstatSync(fileName).isFile();
-          };
+          const isMain = fileName => {  return fileName && fileName.startsWith(localFile)  };
 
-          fs.readdirSync(localPath)
-          .map(fileName => {
-              console.log("---> "+path.join(localPath, fileName))
-          })
-          .filter(isFile);
+          let result = fs.readdirSync(localPath)// .map(fileName => { localPath+fileName }) // .filter(isMain);
 
-          return await readLocalFile(dataFilePath,startSessionCB,callRes,jData)
+          if(result && result.length>0) {
+
+            let dataFilePath = result.pop(); // take latest file from list
+
+            if(debugFile && dataFilePath && dataFilePath.length>0 && dataFilePath.length<NAMELENGTH) {
+
+              console.log('0124 plainFileIO.readLatestMain read local file='+dataFilePath)
+              callRes.json(readLocalFile(localPath+dataFilePath,startSessionCB,callRes,jData))
+              return null;
+/*
+              const rl = readline.createInterface({
+                  input: process.stdin,
+                  output: process.stdout,
+                });
+
+                rl.question(dataFilePath+` READ this local file? y/N`, name => {
+                  if(name && name==='y') {
+                    console.log('0124 plainFileIO.readLatestMain at '+localPath+'  --> '+dataFilePath)
+                    callRes.json(readLocalFile(localPath+dataFilePath,startSessionCB,callRes,jData))
+                    return null
+                  }
+                  rl.close();
+                  callRes.json({id:'0124', response:'Did not accept file '+dataFilePath})
+                  return null;
+                });
+*/            
+
+            }
+
+            callRes.json({id:'0126', response:'Did not accept file from directory'+result.join(',')})
+            return null; // await readLocalFile(dataFilePath,startSessionCB,callRes,jData)
+
+          } else console.error("0125 plainFileIO.readLatestMain no local file"); 
 
         } catch(e) {
 
-          console.error("0043 plainFileIO.readLatestMain plain local file "+dataFilePath+" read FAILED "+e.toString());            
-    }
-  }  else  console.error("0041 plainFileIO.readLatestMain NO jConfig as 1st parameter");
+          console.error("0123 plainFileIO.readLatestMain plain local file read FAILED "+e.toString());            
+      }
+  }  else  console.error("0121 plainFileIO.readLatestMain NO jConfig as 1st parameter");
 
   return null; // synch caller gets null value
 }

@@ -1,6 +1,4 @@
 
-//import * as IMAP from 'imapflow'
-
 // CommonJS
 
 const { ImapFlow } = require('imapflow');
@@ -10,7 +8,7 @@ const debug = true;
 
 const OPENLINE = "OPEN ";
 
-const MAINLENGTH = 345678
+export const MAINLENGTH = 345678
 
 //
 // SUBJECT startswith mmddhhXXXXXXXXXXX
