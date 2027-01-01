@@ -34,7 +34,6 @@ import { bigAssetValueChange,bigEUMoney,bigUSMoney,sCents20EU,sCents2EU }  from 
 import { CSEP, CDOT, D_Balance, D_Carry, D_CarryOver, D_Page, D_Partner, D_FixAss, D_History, D_Report, D_Schema, J_ACCT, SCREENLINES, X_ASSET_CAPTAX, X_ASSET_UNPCAP, X_ASSETS, X_JOINTLOSS } from '../modules/terms.js'
 import { book, prepareTXN, makeHistory, sendFile2Mail, symbolic, L_COLUMN, T_COLUMN }  from '../modules/writeModule';
 import { makeBalance, makeHGBReport,makeStatusData }  from '../modules/App';
-import { setSession } from '../modules/serverSession.js';
 
 
 // the ORIGINAL FORMAT from journal sheet is 
@@ -245,7 +244,7 @@ export default function Status() {
         
         sessionStorage.setItem(SX_SESSION,session.sessionId);
 
-        const signature = {'partner':session.partner,'client':session.client,'year':session.year};
+        const signature = {'partner':session.partner, 'client':session.client, 'year':session.year};
 
         if(debug) console.log("0900 sendFile2Mail with sessionId="+window.sessionStorage.getItem(SX_SESSION));
         if(debug) console.log("0900 sendFile2Mail with signature="+JSON.stringify(signature));
@@ -323,18 +322,28 @@ export default function Status() {
 
 
     function handleJSONSave() {
-        console.log("1110 Partner.handleJSONSave sessionId = "+session.id);
-        const rqOptions = { method: 'GET', headers: {  'Accept': 'application/json'}, mode:'cors'};
-        try {
-            
-            fetch(`${REACT_APP_API_HOST}/DOWNLOAD?partner=${partner}&client=${session.client}&year=${session.year}`, rqOptions)
-            .then((response) => response.blob())
-            .then((blob) => URL.createObjectURL(blob))
-            .then((url) => console.log("1120 handleJSONSave URL= "+ appendButton(url,(process.env.localFile)+(session.year)+".json")))
-            .catch((err) => console.error("1127 handleJSONSave ERR "+err));
-            
-        } catch(err) { console.log("1117 GET /JSON handleJSONSave:"+err);}
-        console.log("1140 Partner.handleJSONSave EXIT");
+        let localFile = "main";
+        console.log("1100 Status.handleJSONSave")
+        if(localFile) {
+            if(session && session.year) {
+                console.log("1110 Partner.handleJSONSave sessionId = "+session.id);
+                try {
+                    let year = session.year;
+                    
+                    const rqOptions = { method: 'GET', headers: {  'Accept': 'application/json'}, mode:'cors'};
+                    fetch(`${REACT_APP_API_HOST}/DOWNLOAD?partner=${partner}&client=${session.client}&year=${year}`, rqOptions)
+                    .then((response) => response.blob())
+                    .then((blob) => URL.createObjectURL(blob))
+                    .then((url) => console.log("1120 Status.handleJSONSave URL= "+ appendButton(url,""+localFile+year+".json")))
+                    .catch((err) => console.error("1127 Status.handleJSONSave ERR "+err));
+                    
+                } catch(err) { console.log("1117 GET /JSON handleJSONSave:"+err);}
+
+                console.log("1130 Status.handleJSONSave EXIT");
+
+            } else console.log("1121 Status.handleJSONSave NO SESSION");
+
+        } else console.log("1111 Status.handleJSONSave NO localFile");
     }
 
     
